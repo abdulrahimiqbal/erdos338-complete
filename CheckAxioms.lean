@@ -1,4 +1,6 @@
-import Erdos338
+module
+
+public import Erdos338
 
 #print axioms Erdos338.erdos_338
 #print axioms Erdos338.erdos_338.variants.bounded_by_order

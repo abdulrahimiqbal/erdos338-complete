@@ -20,8 +20,12 @@ jobs:
           lake build Erdos338 Challenge Solution
       - name: Axiom audit
         run: |
-          lake env lean CheckAxioms.lean
-          if grep -rnE '\b(sorry|admit|native_decide|axiom )\b' Erdos338/; then
-            echo "ERROR: forbidden token found in Erdos338/"
+          OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -qE "sorryAx|ofReduceBool|trustCompiler|error:"; then
+            echo "ERROR: non-standard axiom or error detected"
             exit 1
           fi
+          COUNT=$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]")
+          echo "Verified standard-axiom theorems: $COUNT"
+          test "$COUNT" -eq 11
