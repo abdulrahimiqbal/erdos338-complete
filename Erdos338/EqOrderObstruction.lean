@@ -58,7 +58,8 @@ lemma hasOrder_of_hasRestrictedOrder {A : Set ℕ} {t : ℕ} (ht : HasRestricted
   · intro x hx
     exact hSA x (Finset.mem_def.mpr hx)
   · exact hSc
-  · exact hSs
+  · change (S.val.map id).sum = m at hSs
+    rwa [Multiset.map_id] at hSs
 
 /-- Ordinary order is always at most restricted order. -/
 lemma basisOrder_le_restrictedOrder (A : Set ℕ) : basisOrder A ≤ restrictedOrder A := by
@@ -156,22 +157,22 @@ theorem locallyComplete_isGδ :
     constructor
     · intro h ⟨q, r⟩
       by_cases hq : 0 < q
-      · rw [if_pos hq]
+      · simp only [hq, ↓reduceIte]
         rcases h q hq r with ⟨S, hSx, hSmod⟩
         exact Set.mem_iUnion.mpr ⟨⟨S, hSmod⟩, hSx⟩
-      · rw [if_neg hq]
+      · simp only [hq, ↓reduceIte]
         exact Set.mem_univ x
     · intro h q hq r
       have hqr := h ⟨q, r⟩
-      rw [if_pos hq] at hqr
+      simp only [hq, ↓reduceIte] at hqr
       rcases Set.mem_iUnion.mp hqr with ⟨⟨S, hSmod⟩, hSx⟩
       exact ⟨S, hSx, hSmod⟩
   rw [heq]
   refine IsGδ.iInter_of_isOpen fun p => ?_
   by_cases hq : 0 < p.1
-  · rw [if_pos hq]
+  · simp only [hq, ↓reduceIte]
     exact isOpen_iUnion fun S => isOpen_finset_subset_toSet S.1
-  · rw [if_neg hq]
+  · simp only [hq, ↓reduceIte]
     exact isOpen_univ
 
 /-! ### Section 3: Exact Interval Sumset Lemmas -/
@@ -226,6 +227,7 @@ lemma interval_ord_sumset {L U : ℕ} (hLU : L ≤ U) :
     | succ j =>
       set h' := j + 1
       let a : ℕ := min U (m - h' * L)
+      have hL1 : (h' + 1) * L = h' * L + L := by ring
       have haL : L ≤ a := by
         dsimp [a]
         exact le_min hLU (by omega)
@@ -252,7 +254,7 @@ lemma interval_ord_sumset {L U : ℕ} (hLU : L ≤ U) :
         · exact hS'mem x hx'
       · rw [Multiset.card_cons, hS'c]
       · rw [Multiset.sum_cons, hS's]
-        omega
+        exact Nat.add_sub_of_le ha_le_m
 
 /-- Every integer in `[h * L + triC h, h * U - triC h]` is a sum of `h` **distinct** elements
 from `[L, U]` whenever `L + h ≤ U + 1`. -/
@@ -267,7 +269,7 @@ lemma interval_res_sumset :
   | zero =>
     intro L U m _ hmL hmU
     have hm0 : m = 0 := by
-      simp only [zero_mul, triC, Nat.zero_mul, Nat.zero_div, add_zero] at hmL hmU
+      simp only [zero_mul, triC, Nat.zero_div, add_zero] at hmL hmU
       omega
     subst hm0
     exact ⟨∅, by simp, by simp, by simp⟩
@@ -293,9 +295,8 @@ lemma interval_res_sumset :
     | zero =>
       have hm_eq : m = a := by
         dsimp [a, low, triC] at *
-        have hLU : L ≤ U := by omega
         have hmleU : m ≤ U := by omega
-        simp only [zero_mul, Nat.zero_div, add_zero, Nat.sub_zero]
+        simp only [zero_mul, add_zero, Nat.sub_zero]
         exact (min_eq_right hmleU).symm
       refine ⟨{m}, ?_, by simp, by simp⟩
       intro x hx
@@ -323,7 +324,8 @@ lemma interval_res_sumset :
           have htri' : triC (k' + 1) = triC k' + k' := triC_succ k'
           omega
         · rw [min_eq_right hle]
-          have hma : m - (m - low) = low := by omega
+          have hlow_m : low ≤ m := by omega
+          have hma : m - (m - low) = low := Nat.sub_sub_self hlow_m
           rw [hma]
           have h2 : k' * L + k' * (k' - 1) ≤ k' * (m - low - 1) := by
             have h3 : L + (k' - 1) ≤ m - low - 1 := by omega
@@ -345,7 +347,7 @@ lemma interval_res_sumset :
           exact ⟨this.1, by omega⟩
       · rw [Finset.card_insert_of_notMem ha_not, hS'c]
       · rw [Finset.sum_insert ha_not, hS's]
-        omega
+        exact Nat.add_sub_of_le ha_le_m
 
 /-- Sum of `k` distinct natural numbers is at least `triC k`. -/
 private lemma sum_ge_triC (T : Finset ℕ) : triC T.card ≤ ∑ x ∈ T, x := by
@@ -407,7 +409,7 @@ lemma sum_distinct_le_top (S : Finset ℕ) (h M : ℕ)
       have : (k + 1) * M = k * M + M := by ring
       omega
   have hstep := hmono S.card h hSc hhM
-  omega
+  linarith
 
 /-! ### Section 4: The Continuous Reduction `phi h : (ℕ → Bool) → (ℕ → Bool)` -/
 
@@ -426,10 +428,22 @@ instance (h k n : ℕ) : Decidable (inGap h k n) := by
 instance (h k n : ℕ) : Decidable (inBridge h k n) := by
   unfold inBridge; infer_instance
 
+private lemma cube_ge_sq {h : ℕ} (hh : 2 ≤ h) : 2 * h ^ 2 ≤ h ^ 3 := by
+  rw [pow_succ]
+  nlinarith
+
+private lemma cube_ge_eight {h : ℕ} (hh : 2 ≤ h) : 8 ≤ h ^ 3 := by
+  have := cube_ge_sq hh
+  nlinarith
+
+private lemma ten_cube_gt_h {h : ℕ} (hh : 2 ≤ h) : h < 10 * h ^ 3 := by
+  have := cube_ge_sq hh
+  nlinarith
+
 lemma gapScale_ge_base {h : ℕ} (hh : 2 ≤ h) (k : ℕ) : 10 * h ^ 3 ≤ gapScale h k := by
   dsimp [gapScale]
   have hbase : 1 ≤ 10 * h ^ 3 := by
-    have : 8 ≤ h ^ 3 := by nlinarith
+    have := cube_ge_eight hh
     omega
   calc 10 * h ^ 3 = (10 * h ^ 3) ^ 1 := (pow_one _).symm
     _ ≤ (10 * h ^ 3) ^ (k + 1) := Nat.pow_le_pow_right hbase (Nat.succ_le_succ (Nat.zero_le k))
@@ -442,11 +456,13 @@ lemma lt_gapScale {h : ℕ} (hh : 2 ≤ h) (k : ℕ) : k < gapScale h k := by
   induction k with
   | zero =>
     have := gapScale_ge_base hh 0
-    have : 8 ≤ h ^ 3 := by nlinarith
+    have := cube_ge_eight hh
     omega
   | succ j ih =>
     rw [gapScale_succ]
-    have : 80 ≤ 10 * h ^ 3 := by nlinarith
+    have h80 : 80 ≤ 10 * h ^ 3 := by
+      have := cube_ge_eight hh
+      omega
     nlinarith
 
 lemma h_mul_gapScale_lt_succ {h : ℕ} (hh : 2 ≤ h) (k : ℕ) :
@@ -454,16 +470,15 @@ lemma h_mul_gapScale_lt_succ {h : ℕ} (hh : 2 ≤ h) (k : ℕ) :
   rw [gapScale_succ]
   have hpos : 0 < gapScale h k := by
     have := gapScale_ge_base hh k
-    have : 8 ≤ h ^ 3 := by nlinarith
+    have := cube_ge_eight hh
     omega
-  have hlt : h < 10 * h ^ 3 := by nlinarith
-  exact Nat.mul_lt_mul_of_pos_right hlt hpos
+  exact Nat.mul_lt_mul_of_pos_right (ten_cube_gt_h hh) hpos
 
 lemma gapScale_mono {h : ℕ} (hh : 2 ≤ h) {j k : ℕ} (hjk : j ≤ k) :
     gapScale h j ≤ gapScale h k := by
   dsimp [gapScale]
   have hbase : 1 ≤ 10 * h ^ 3 := by
-    have : 8 ≤ h ^ 3 := by nlinarith
+    have := cube_ge_eight hh
     omega
   exact Nat.pow_le_pow_right hbase (Nat.succ_le_succ hjk)
 
@@ -524,9 +539,9 @@ lemma mem_toSet_phi_iff {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (n : ℕ) :
   simp only [toSet, Set.mem_ofPred_eq, phi]
   split_ifs with hex
   · simp only [Bool.false_eq_true, false_iff]
-    push Not
+    intro hall
     rcases hex with ⟨k, _, hgap, hnb⟩
-    exact ⟨k, hgap, hnb⟩
+    exact hnb (hall k hgap)
   · simp only [true_iff]
     intro k hgap
     have hkn : k ∈ Finset.range n := Finset.mem_range.mpr (lt_trans (lt_gapScale hh k) hgap.1)
@@ -539,7 +554,7 @@ lemma solid_interval_subset_phi {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (k m
     (hmL : h * gapScale h k + 1 ≤ m) (hmU : m ≤ gapScale h (k + 1)) :
     m ∈ toSet (phi h x) := by
   rw [mem_toSet_phi_iff hh]
-  intro j hgap
+  intro j ⟨hgap1, hgap2⟩
   rcases le_or_gt j k with hjk | hjk
   · have h1 : gapScale h j ≤ gapScale h k := gapScale_mono hh hjk
     have h2 : h * gapScale h j ≤ h * gapScale h k := Nat.mul_le_mul_left h h1
@@ -554,16 +569,17 @@ lemma extended_interval_subset_phi {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (
     (hmL : h * gapScale h k + 1 ≤ m) (hmU : m ≤ gapScale h (k + 1) + triC h) :
     m ∈ toSet (phi h x) := by
   rw [mem_toSet_phi_iff hh]
-  intro j hgap
+  intro j ⟨hgap1, hgap2⟩
   rcases lt_trichotomy j (k + 1) with hlt | rfl | hgt
   · have hle : j ≤ k := Nat.lt_succ_iff.mp hlt
     have h1 : h * gapScale h j ≤ h * gapScale h k := Nat.mul_le_mul_left h (gapScale_mono hh hle)
     omega
-  · exact ⟨⟨hgap.1, hmU⟩, hx⟩
+  · exact ⟨⟨hgap1, hmU⟩, hx⟩
   · have h1 : gapScale h (k + 2) ≤ gapScale h j := gapScale_mono hh hgt
     have h2 : h * gapScale h (k + 1) < gapScale h (k + 2) := h_mul_gapScale_lt_succ hh (k + 1)
     have h3 : triC h ≤ h ^ 2 := triC_le_sq h
     have h4 : 10 * h ^ 3 ≤ gapScale h (k + 1) := gapScale_ge_base hh (k + 1)
+    have hcube : 2 * h ^ 2 ≤ h ^ 3 := cube_ge_sq hh
     have h5 : gapScale h (k + 1) + triC h ≤ h * gapScale h (k + 1) := by nlinarith
     omega
 
@@ -643,8 +659,10 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
   refine ⟨h * gapScale h k₀ + 1, fun m hm => ?_⟩
   have hm_notF : m ∉ F := by
     apply hnotF
-    have := lt_gapScale hh k₀
-    nlinarith
+    have h1 : k₀ < gapScale h k₀ := lt_gapScale hh k₀
+    have h2 : gapScale h k₀ ≤ h * gapScale h k₀ := Nat.le_mul_of_pos_left _ (by omega)
+    dsimp only [k₀] at h1
+    omega
   by_cases hm_in : m ∈ toSet (phi h x)
   · refine ⟨{m}, ?_, by simp; omega, by simp⟩
     intro a ha
@@ -656,7 +674,7 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
       by_contra hno
       push Not at hno
       exact hm_in ((mem_toSet_phi_iff hh x m).mpr fun k hgap => absurd hgap (hno k))
-    rcases hex_gap with ⟨k, hgap⟩
+    rcases hex_gap with ⟨k, hgap1, hgap2⟩
     have hk_gt : k₀ < k := by
       by_contra hle
       push Not at hle
@@ -673,13 +691,20 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
     have hmL : h * L ≤ m := by
       have hsc : gapScale h (j + 1) = (10 * h ^ 3) * gapScale h j := gapScale_succ h j
       have h1 : h * L = h ^ 2 * gapScale h j + h := by dsimp [L]; ring
-      have h2 : 10 * h ^ 3 ≤ gapScale h j := gapScale_ge_base hh j
-      have h3 : h * L ≤ U := by
-        dsimp [U]
-        rw [hsc]
+      have h2 : h ≤ gapScale h j := by
+        have := gapScale_ge_base hh j
+        have := ten_cube_gt_h hh
+        omega
+      have h3 : (h ^ 2 + 1) * gapScale h j ≤ (10 * h ^ 3) * gapScale h j := by
+        apply Nat.mul_le_mul_right
+        have := cube_ge_sq hh
         nlinarith
-      exact le_trans h3 (le_of_lt hgap.1)
-    have hmU : m ≤ h * U := hgap.2
+      have h4 : h * L ≤ U := by
+        dsimp only [U]
+        rw [hsc]
+        linarith
+      exact le_trans h4 (le_of_lt hgap1)
+    have hmU : m ≤ h * U := hgap2
     rcases interval_ord_sumset hLU h (by omega) m hmL hmU with ⟨S, hSmem, hSc, hSs⟩
     refine ⟨S, ?_, by omega, hSs⟩
     intro a haS
@@ -687,7 +712,9 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
     refine ⟨solid_interval_subset_phi hh x j a ha.1 ha.2, hnotF a ?_⟩
     have h1 : gapScale h k₀ ≤ gapScale h j := gapScale_mono hh hj_ge
     have h2 : k₀ < gapScale h k₀ := lt_gapScale hh k₀
-    have h3 : B < h * gapScale h j + 1 := by nlinarith
+    have h3 : gapScale h j ≤ h * gapScale h j := Nat.le_mul_of_pos_left _ (by omega)
+    dsimp only [k₀] at h2
+    dsimp only [L] at ha
     omega
 
 /-- **Uniform Deletion-Stability of `phi h x`:**
@@ -713,7 +740,7 @@ theorem phi_hasRestrictedOrder_succ {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) 
   rw [HasRestrictedOrder, Filter.eventually_atTop]
   refine ⟨h * gapScale h 0 + 1, fun m hm => ?_⟩
   by_cases hm_in : m ∈ toSet (phi h x)
-  · refine ⟨{m}, ?_, by simp; omega, by simp⟩
+  · refine ⟨{m}, ?_, by simp, by simp⟩
     intro a ha
     simp only [Finset.mem_singleton] at ha
     subst ha; exact hm_in
@@ -721,29 +748,42 @@ theorem phi_hasRestrictedOrder_succ {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) 
       by_contra hno
       push Not at hno
       exact hm_in ((mem_toSet_phi_iff hh x m).mpr fun k hgap => absurd hgap (hno k))
-    rcases hex_gap with ⟨k, hgap⟩
+    rcases hex_gap with ⟨k, hgap1, hgap2⟩
     have hk_pos : 0 < k := by
       by_contra h0
       have hk0 : k = 0 := by omega
       subst hk0
-      have := hgap.2
       omega
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     let L : ℕ := h * gapScale h j + 1
     let U : ℕ := gapScale h (j + 1)
     have hsc : U = (10 * h ^ 3) * gapScale h j := gapScale_succ h j
     have hbase : 10 * h ^ 3 ≤ gapScale h j := gapScale_ge_base hh j
+    have hcube : 2 * h ^ 2 ≤ h ^ 3 := cube_ge_sq hh
     have htri : triC (h + 1) ≤ (h + 1) ^ 2 := triC_le_sq (h + 1)
     have hlen : L + (h + 1) ≤ U + 1 := by
-      dsimp [L]; rw [hsc]; nlinarith
+      have h1 : h + 1 ≤ gapScale h j := by nlinarith
+      have h2 : (h + 1) * gapScale h j ≤ (10 * h ^ 3) * gapScale h j :=
+        Nat.mul_le_mul_right _ (by nlinarith)
+      dsimp only [L]
+      rw [hsc]
+      linarith
     have hmL : (h + 1) * L + triC (h + 1) ≤ m := by
-      have h1 : (h + 1) * L + triC (h + 1) ≤ U := by
-        dsimp [L]; rw [hsc]; nlinarith
-      exact le_trans h1 (le_of_lt hgap.1)
+      have h1 : (h + 1) * L = (h + 1) * h * gapScale h j + (h + 1) := by dsimp [L]; ring
+      have h2 : (h + 1) + triC (h + 1) ≤ gapScale h j := by nlinarith
+      have h3 : ((h + 1) * h + 1) * gapScale h j ≤ (10 * h ^ 3) * gapScale h j :=
+        Nat.mul_le_mul_right _ (by nlinarith)
+      have h4 : (h + 1) * L + triC (h + 1) ≤ U := by
+        rw [hsc]
+        linarith
+      exact le_trans h4 (le_of_lt hgap1)
     have hmU : m + triC (h + 1) ≤ (h + 1) * U := by
       have hUge : 10 * h ^ 3 ≤ U := gapScale_ge_base hh (j + 1)
-      have h1 : h * U + triC (h + 1) ≤ (h + 1) * U := by nlinarith
-      exact le_trans (Nat.add_le_add_right hgap.2 _) h1
+      have h1 : triC (h + 1) ≤ U := by nlinarith
+      have h2 : h * U + triC (h + 1) ≤ (h + 1) * U := by
+        have : (h + 1) * U = h * U + U := by ring
+        omega
+      exact le_trans (Nat.add_le_add_right hgap2 _) h2
     rcases interval_res_sumset (h + 1) L U m hlen hmL hmU with ⟨S, hSmem, hSc, hSs⟩
     exact ⟨S, fun a ha => solid_interval_subset_phi hh x j a (hSmem a ha).1 (hSmem a ha).2,
       by omega, hSs⟩
@@ -773,15 +813,25 @@ theorem phi_every_residue_infinitely_often {h : ℕ} (hh : 2 ≤ h) (x : ℕ →
     have hsc : U = (10 * h ^ 3) * gapScale h k := gapScale_succ h k
     have hkq : q ≤ k := by omega
     have hklt : k < gapScale h k := lt_gapScale hh k
-    dsimp [m, L] at *
-    nlinarith
+    have hcube : 2 * h ^ 2 ≤ h ^ 3 := cube_ge_sq hh
+    have hmul : (h + 3) * gapScale h k ≤ (10 * h ^ 3) * gapScale h k :=
+      Nat.mul_le_mul_right _ (by nlinarith)
+    have hpos : 1 ≤ gapScale h k := by
+      have := gapScale_ge_base hh k
+      have := cube_ge_eight hh
+      omega
+    have hsum_step : (h + 3) * gapScale h k = h * gapScale h k + 3 * gapScale h k := by ring
+    dsimp only [m, L] at *
+    linarith
   have hm_mod : m % q = r % q := by
     dsimp [m]
     rw [Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod, Nat.mod_mod]
   have hm_gt : M < m := by
     have hklt : k < gapScale h k := lt_gapScale hh k
-    dsimp [L] at hm_ge_L
-    nlinarith
+    have hle : gapScale h k ≤ h * gapScale h k := Nat.le_mul_of_pos_left _ (by omega)
+    dsimp only [k] at hklt
+    dsimp only [L] at hm_ge_L
+    omega
   exact ⟨m, ⟨solid_interval_subset_phi hh x k m hm_ge_L hm_le_U, hm_mod⟩, hm_gt⟩
 
 /-- **Exact Reduction of `Fin` (`phi_eq_order_iff_fin`):**
@@ -812,11 +862,12 @@ theorem phi_eq_order_iff_fin {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) :
       intro a haS
       have ha_le : a ≤ h * gapScale h k := by
         rw [← hSs]
-        exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) haS
+        exact Finset.single_le_sum (f := id) (fun _ _ => Nat.zero_le _) haS
       exact phi_le_in_gap_of_true hh x k a hk (hSA a haS) ha_le
     have hh_le_sc : h ≤ gapScale h k := by
       have := gapScale_ge_base hh k
-      nlinarith
+      have := ten_cube_gt_h hh
+      omega
     have hbound := sum_distinct_le_top S h (gapScale h k) hS_le hSc hh_le_sc
     have htri_pos : 1 ≤ triC h := by
       have h2 := two_mul_triC h
@@ -853,7 +904,7 @@ theorem phi_eq_order_iff_fin {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) :
           by_contra hno
           push Not at hno
           exact hm_in ((mem_toSet_phi_iff hh x m).mpr fun k hgap => absurd hgap (hno k))
-        rcases hex_gap with ⟨k, hgap⟩
+        rcases hex_gap with ⟨k, hgap1, hgap2⟩
         have hk_gt : K < k := by
           by_contra hle
           push Not at hle
@@ -866,17 +917,29 @@ theorem phi_eq_order_iff_fin {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) :
         let U : ℕ := gapScale h (j + 1) + triC h
         have hsc : gapScale h (j + 1) = (10 * h ^ 3) * gapScale h j := gapScale_succ h j
         have hbase : 10 * h ^ 3 ≤ gapScale h j := gapScale_ge_base hh j
+        have hcube : 2 * h ^ 2 ≤ h ^ 3 := cube_ge_sq hh
         have htri : triC h ≤ h ^ 2 := triC_le_sq h
         have hlen : L + h ≤ U + 1 := by
-          dsimp [L, U]; rw [hsc]; nlinarith
+          have h1 : h ≤ gapScale h j := by
+            have := ten_cube_gt_h hh
+            omega
+          have h2 : (h + 1) * gapScale h j ≤ (10 * h ^ 3) * gapScale h j :=
+            Nat.mul_le_mul_right _ (by nlinarith)
+          dsimp only [L, U]
+          rw [hsc]
+          linarith
         have hmL : h * L + triC h ≤ m := by
-          have h1 : h * L + triC h ≤ gapScale h (j + 1) := by
-            dsimp [L]; rw [hsc]; nlinarith
-          exact le_trans h1 (le_of_lt hgap.1)
+          have h1 : h * L = h ^ 2 * gapScale h j + h := by dsimp [L]; ring
+          have h2 : h + triC h ≤ gapScale h j := by nlinarith
+          have h3 : (h ^ 2 + 1) * gapScale h j ≤ (10 * h ^ 3) * gapScale h j :=
+            Nat.mul_le_mul_right _ (by nlinarith)
+          have h4 : h * L + triC h ≤ gapScale h (j + 1) := by
+            rw [hsc]
+            linarith
+          exact le_trans h4 (le_of_lt hgap1)
         have hmU : m + triC h ≤ h * U := by
           have h1 : h * U = h * gapScale h (j + 1) + h * triC h := by dsimp [U]; ring
           have h2 : triC h ≤ h * triC h := Nat.le_mul_of_pos_left _ (by omega)
-          have h3 := hgap.2
           omega
         rcases interval_res_sumset h L U m hlen hmL hmU with ⟨S, hSmem, hSc, hSs⟩
         exact ⟨S,
@@ -899,16 +962,16 @@ private lemma dense_fin_cantor : Dense {x : ℕ → Bool | {k : ℕ | x k = true
   have hyU : y ∈ U := by
     apply hsub
     intro k hk
-    dsimp [y]
-    rw [if_pos hk]
-    exact (hu k hk).2
+    have hkI : k ∈ I := Finset.mem_coe.mp hk
+    simp only [y, hkI, ↓reduceIte]
+    exact (hu k hkI).2
   have hyFin : {k : ℕ | y k = true}.Finite := by
     refine Set.Finite.subset (Finset.finite_toSet I) ?_
     intro k hk
     change k ∈ I
     dsimp [y] at hk
     by_contra hkI
-    rw [if_neg hkI] at hk
+    simp only [hkI, ↓reduceIte] at hk
     exact Bool.noConfusion hk
   exact ⟨y, hyU, hyFin⟩
 
@@ -938,10 +1001,10 @@ private lemma isOpen_dense_exists_true_ge (N : ℕ) :
     have hyU : y ∈ U := by
       apply hsub
       intro k hk
-      dsimp [y]
-      have hne : k ≠ k₀ := fun heq => hk₀_notI (heq ▸ hk)
-      rw [if_neg hne]
-      exact (hu k hk).2
+      have hkI : k ∈ I := Finset.mem_coe.mp hk
+      have hne : k ≠ k₀ := fun heq => hk₀_notI (heq ▸ hkI)
+      simp only [y, hne, ↓reduceIte]
+      exact (hu k hkI).2
     refine ⟨y, hyU, k₀, le_max_left _ _, ?_⟩
     simp [y]
 
@@ -973,7 +1036,7 @@ theorem not_isGδ_fin_cantor : ¬ IsGδ {x : ℕ → Bool | {k : ℕ | x k = tru
   have hempty : ({x : ℕ → Bool | {k : ℕ | x k = true}.Finite} ∩
       {x : ℕ → Bool | {k : ℕ | x k = true}.Infinite}) = ∅ := by
     ext x
-    simp [Set.Infinite]
+    exact ⟨fun ⟨hfin, hinf⟩ => hinf hfin, False.elim⟩
   rw [hempty] at hInter_dense
   have hne : (∅ : Set (ℕ → Bool)).Nonempty := hInter_dense.nonempty
   exact Set.not_nonempty_empty hne
@@ -1053,7 +1116,7 @@ theorem eq_order_two_iff_double_or_three_ap (A : Set ℕ) (hA : basisOrder A = 2
       subst hSe; simp at hSs; omega
     · rcases Finset.card_eq_one.mp h1 with ⟨x, rfl⟩
       simp only [Finset.sum_singleton] at hSs
-      subst hSs
+      rw [← hSs]
       exact Or.inl (hSA x (by simp))
     · rcases Finset.card_eq_two.mp h2 with ⟨x, y, hxy, rfl⟩
       rw [Finset.sum_pair hxy] at hSs
@@ -1098,9 +1161,9 @@ theorem eq_order_two_iff_double_or_three_ap (A : Set ℕ) (hA : basisOrder A = 2
             · rw [Finset.sum_pair (ne_of_lt hbc)]; omega
         · refine ⟨{x, y}, fun z hz => ?_, ?_, ?_⟩
           · simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with rfl | rfl
-            · exact hTA x (by simp)
-            · exact hTA y (by simp)
+            rcases hz with hzx | hzy
+            · rw [hzx]; exact hTA x (by simp)
+            · rw [hzy]; exact hTA y (by simp)
           · rw [Finset.card_pair hxy]
           · rw [Finset.sum_pair hxy]; exact hTs
     apply le_antisymm
