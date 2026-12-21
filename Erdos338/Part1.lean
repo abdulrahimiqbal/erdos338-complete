@@ -61,7 +61,7 @@ private lemma distinct_lift_of_infinite {g : ℕ} [NeZero g] {A' : Set ℕ}
     rcases ih s' F (fun i => hs i.succ) with ⟨Y', hY'A', hdisj', hcard', hsum'⟩
     have hinf : {x ∈ A' | (x : ZMod g) = s 0}.Infinite := hS (s 0) (hs 0)
     have hdiff : ({x ∈ A' | (x : ZMod g) = s 0} \ ((Y' ∪ F : Finset ℕ) : Set ℕ)).Infinite :=
-      hinf.diff (Finset.finite_toSet (Y' ∪ F))
+      hinf.sdiff (Finset.finite_toSet (Y' ∪ F))
     rcases hdiff.nonempty with ⟨y, ⟨⟨hyA', hyMod⟩, hyNot⟩⟩
     have hyNotY' : y ∉ Y' := fun h => hyNot (Finset.mem_coe.mpr (Finset.mem_union_left F h))
     have hyNotF : y ∉ F := fun h => hyNot (Finset.mem_coe.mpr (Finset.mem_union_right Y' h))
@@ -162,7 +162,7 @@ theorem hasRestrictedOrder_of_hasOrder_and_locally_complete (hkneser : KneserInf
     -- Step 1: Uniform arithmetic progression avoiding arbitrary b-element subsets
     rcases uniform_ap_avoiding_F hkneser hh hA'_ord h0_not (H_local h) with
       ⟨g, N₀, a, hg_pos, ha_lt, hAP⟩
-    haveI : NeZero g := ⟨Nat.ne_of_gt hg_pos⟩
+    have : NeZero g := ⟨Nat.ne_of_gt hg_pos⟩
     -- Step 2: Partition A' mod g into infinite classes S and finite exceptional set Efin
     let S : Finset (ZMod g) :=
       Finset.univ.filter (fun r => {x ∈ A' | (x : ZMod g) = r}.Infinite)
@@ -392,7 +392,7 @@ lemma locally_complete_of_basis_after_finite_removal {A : Set ℕ}
     erdos_338.answer A := by
   classical
   intro q hq r
-  haveI : NeZero q := ⟨Nat.ne_of_gt hq⟩
+  have : NeZero q := ⟨Nat.ne_of_gt hq⟩
   let S : Finset (ZMod q) :=
     Finset.univ.filter (fun c => {x ∈ A | (x : ZMod q) = c}.Infinite)
   let Fbad : Set ℕ := {x ∈ A | (x : ZMod q) ∉ S}
@@ -447,8 +447,10 @@ lemma locally_complete_of_basis_after_finite_removal {A : Set ℕ}
     ⟨Y, hYA, _, _, hYsum⟩
   refine ⟨Y, hYA, ?_⟩
   have hLcast : (∑ i : Fin L.length, svec i) = ((m : ℕ) : ZMod q) := by
-    dsimp [svec]
-    rw [← Nat.cast_sum, hsum_fin_list L, hLsum, hTs]
+    have hsum_eq : (∑ i : Fin L.length, ((L.get i : ℕ) : ZMod q)) = ((L.sum : ℕ) : ZMod q) := by
+      rw [← Nat.cast_sum, hsum_fin_list L]
+    change (∑ i : Fin L.length, ((L.get i : ℕ) : ZMod q)) = ((m : ℕ) : ZMod q)
+    rw [hsum_eq, hLsum, hTs]
   have hYcast : ((∑ x ∈ Y, x : ℕ) : ZMod q) = ((m : ℕ) : ZMod q) := by
     rw [hYsum, hLcast]
   have hval := congrArg ZMod.val hYcast
@@ -463,7 +465,7 @@ theorem erdos_338.variants.basis_after_finite_removal :
   intro A hdel
   have hA : ∃ h, HasOrder A h := by
     rcases hdel ∅ Set.finite_empty with ⟨h, hh⟩
-    rw [Set.diff_empty] at hh
+    rw [Set.sdiff_empty] at hh
     exact ⟨h, hh⟩
   exact (erdos_338 A hA).mpr (locally_complete_of_basis_after_finite_removal hdel)
 

@@ -152,7 +152,7 @@ theorem locallyComplete_isGδ :
         else
           Set.univ := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_iInter, erdos_338.answer, toSet]
+    simp only [Set.mem_ofPred_eq, Set.mem_iInter, erdos_338.answer, toSet]
     constructor
     · intro h ⟨q, r⟩
       by_cases hq : 0 < q
@@ -521,7 +521,7 @@ theorem phi_continuous (h : ℕ) : Continuous (phi h) := by
 
 lemma mem_toSet_phi_iff {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (n : ℕ) :
     n ∈ toSet (phi h x) ↔ ∀ k : ℕ, inGap h k n → inBridge h k n ∧ x k = false := by
-  simp only [toSet, Set.mem_setOf_eq, phi]
+  simp only [toSet, Set.mem_ofPred_eq, phi]
   split_ifs with hex
   · simp only [Bool.false_eq_true, false_iff]
     push Not
@@ -705,7 +705,7 @@ theorem phi_basisOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool)
 theorem phi_basisOrder {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) :
     basisOrder (toSet (phi h x)) = (h : ℕ∞) := by
   have := phi_basisOrder_sdiff_finite hh x ∅ Set.finite_empty
-  rwa [Set.diff_empty] at this
+  rwa [Set.sdiff_empty] at this
 
 /-- For every `h ≥ 2` and every `x : ℕ → Bool`, `toSet (phi h x)` has restricted order `≤ h + 1`. -/
 theorem phi_hasRestrictedOrder_succ {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) :
@@ -952,7 +952,7 @@ theorem not_isGδ_fin_cantor : ¬ IsGδ {x : ℕ → Bool | {k : ℕ | x k = tru
   have hInf_eq : {x : ℕ → Bool | {k : ℕ | x k = true}.Infinite} =
       ⋂ N : ℕ, {x : ℕ → Bool | ∃ k ≥ N, x k = true} := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_iInter, Set.infinite_iff_exists_gt]
+    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.infinite_iff_exists_gt]
     constructor
     · intro h N
       rcases h N with ⟨k, hk, hgt⟩
