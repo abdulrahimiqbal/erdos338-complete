@@ -293,16 +293,12 @@ lemma interval_res_sumset :
     -- Case k = 0 separately to avoid `a - 1` underflow when `a = 0`
     cases k with
     | zero =>
-      have hm_eq : m = a := by
-        dsimp [a, low, triC] at *
-        have hmleU : m ≤ U := by omega
-        simp only [add_zero, Nat.sub_zero]
-        exact (min_eq_right hmleU).symm
       refine ⟨{m}, ?_, by simp, by simp⟩
       intro x hx
       simp only [Finset.mem_singleton] at hx
       subst hx
-      omega
+      simp only [zero_add, one_mul, triC, Nat.sub_self, mul_zero, Nat.zero_div, add_zero] at hmL hmU
+      exact ⟨hmL, hmU⟩
     | succ j =>
       set k' := j + 1
       have ha_pos : 1 ≤ a := by omega
@@ -333,7 +329,7 @@ lemma interval_res_sumset :
             calc k' * L + k' * (k' - 1) = k' * (L + (k' - 1)) := by ring
               _ ≤ k' * (m - low - 1) := Nat.mul_le_mul_left k' h3
           have htri2 := two_mul_triC k'
-          dsimp [low]
+          dsimp only [low] at h2 ⊢
           linarith
       rcases ih L (a - 1) (m - a) hlen' hm'_L hm'_U with ⟨S', hS'mem, hS'c, hS's⟩
       have ha_not : a ∉ S' := by
