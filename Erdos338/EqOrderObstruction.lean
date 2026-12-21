@@ -296,7 +296,7 @@ lemma interval_res_sumset :
       have hm_eq : m = a := by
         dsimp [a, low, triC] at *
         have hmleU : m ≤ U := by omega
-        simp only [zero_mul, add_zero, Nat.sub_zero]
+        simp only [add_zero, Nat.sub_zero]
         exact (min_eq_right hmleU).symm
       refine ⟨{m}, ?_, by simp, by simp⟩
       intro x hx
@@ -308,8 +308,9 @@ lemma interval_res_sumset :
       have ha_pos : 1 ≤ a := by omega
       have hlen' : L + k' ≤ (a - 1) + 1 := by omega
       have hm'_L : k' * L + triC k' ≤ m - a := by
-        have : a ≤ m - low := min_le_right _ _
-        dsimp [low] at this
+        have ha_sub : a ≤ m - low := min_le_right _ _
+        have hlow_m : low ≤ m := by omega
+        change low ≤ m - a
         omega
       have hm'_U : (m - a) + triC k' ≤ k' * (a - 1) := by
         dsimp [a]
@@ -333,7 +334,7 @@ lemma interval_res_sumset :
               _ ≤ k' * (m - low - 1) := Nat.mul_le_mul_left k' h3
           have htri2 := two_mul_triC k'
           dsimp [low]
-          omega
+          linarith
       rcases ih L (a - 1) (m - a) hlen' hm'_L hm'_U with ⟨S', hS'mem, hS'c, hS's⟩
       have ha_not : a ∉ S' := by
         intro hmem
@@ -407,7 +408,7 @@ lemma sum_distinct_le_top (S : Finset ℕ) (h M : ℕ)
       have hih := ih hkM
       rw [triC_succ]
       have : (k + 1) * M = k * M + M := by ring
-      omega
+      linarith
   have hstep := hmono S.card h hSc hhM
   linarith
 
@@ -429,8 +430,8 @@ instance (h k n : ℕ) : Decidable (inBridge h k n) := by
   unfold inBridge; infer_instance
 
 private lemma cube_ge_sq {h : ℕ} (hh : 2 ≤ h) : 2 * h ^ 2 ≤ h ^ 3 := by
-  rw [pow_succ]
-  nlinarith
+  calc 2 * h ^ 2 ≤ h * h ^ 2 := Nat.mul_le_mul_right (h ^ 2) hh
+    _ = h ^ 3 := by ring
 
 private lemma cube_ge_eight {h : ℕ} (hh : 2 ≤ h) : 8 ≤ h ^ 3 := by
   have := cube_ge_sq hh
@@ -538,7 +539,7 @@ lemma mem_toSet_phi_iff {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (n : ℕ) :
     n ∈ toSet (phi h x) ↔ ∀ k : ℕ, inGap h k n → inBridge h k n ∧ x k = false := by
   simp only [toSet, Set.mem_ofPred_eq, phi]
   split_ifs with hex
-  · simp only [Bool.false_eq_true, false_iff]
+  · simp only [false_iff]
     intro hall
     rcases hex with ⟨k, _, hgap, hnb⟩
     exact hnb (hall k hgap)
@@ -659,9 +660,9 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
   refine ⟨h * gapScale h k₀ + 1, fun m hm => ?_⟩
   have hm_notF : m ∉ F := by
     apply hnotF
+    have h0 : B < k₀ := Nat.lt_succ_self B
     have h1 : k₀ < gapScale h k₀ := lt_gapScale hh k₀
     have h2 : gapScale h k₀ ≤ h * gapScale h k₀ := Nat.le_mul_of_pos_left _ (by omega)
-    dsimp only [k₀] at h1
     omega
   by_cases hm_in : m ∈ toSet (phi h x)
   · refine ⟨{m}, ?_, by simp; omega, by simp⟩
@@ -710,11 +711,11 @@ lemma phi_hasOrder_sdiff_finite {h : ℕ} (hh : 2 ≤ h) (x : ℕ → Bool) (F :
     intro a haS
     have ha := hSmem a haS
     refine ⟨solid_interval_subset_phi hh x j a ha.1 ha.2, hnotF a ?_⟩
+    have h0 : B < k₀ := Nat.lt_succ_self B
     have h1 : gapScale h k₀ ≤ gapScale h j := gapScale_mono hh hj_ge
     have h2 : k₀ < gapScale h k₀ := lt_gapScale hh k₀
     have h3 : gapScale h j ≤ h * gapScale h j := Nat.le_mul_of_pos_left _ (by omega)
-    dsimp only [k₀] at h2
-    dsimp only [L] at ha
+    have h4 : h * gapScale h j + 1 ≤ a := ha.1
     omega
 
 /-- **Uniform Deletion-Stability of `phi h x`:**
@@ -827,10 +828,10 @@ theorem phi_every_residue_infinitely_often {h : ℕ} (hh : 2 ≤ h) (x : ℕ →
     dsimp [m]
     rw [Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod, Nat.mod_mod]
   have hm_gt : M < m := by
+    have h0 : M ≤ k := Nat.le_add_right M q
     have hklt : k < gapScale h k := lt_gapScale hh k
     have hle : gapScale h k ≤ h * gapScale h k := Nat.le_mul_of_pos_left _ (by omega)
-    dsimp only [k] at hklt
-    dsimp only [L] at hm_ge_L
+    have h1 : h * gapScale h k + 1 ≤ m := hm_ge_L
     omega
   exact ⟨m, ⟨solid_interval_subset_phi hh x k m hm_ge_L hm_le_U, hm_mod⟩, hm_gt⟩
 
