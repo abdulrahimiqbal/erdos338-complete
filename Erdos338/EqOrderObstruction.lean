@@ -329,8 +329,10 @@ lemma interval_res_sumset :
             calc k' * L + k' * (k' - 1) = k' * (L + (k' - 1)) := by ring
               _ ≤ k' * (m - low - 1) := Nat.mul_le_mul_left k' h3
           have htri2 := two_mul_triC k'
-          dsimp only [low] at h2 ⊢
-          linarith
+          have hlow_eq : low = k' * L + triC k' := rfl
+          calc low + triC k' = k' * L + 2 * triC k' := by rw [hlow_eq]; ring
+            _ = k' * L + k' * (k' - 1) := by rw [htri2]
+            _ ≤ k' * (m - low - 1) := h2
       rcases ih L (a - 1) (m - a) hlen' hm'_L hm'_U with ⟨S', hS'mem, hS'c, hS's⟩
       have ha_not : a ∉ S' := by
         intro hmem
