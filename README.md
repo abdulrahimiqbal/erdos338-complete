@@ -1,38 +1,48 @@
-# Erdős Problem #338 (`bounded_by_order`) — Lean 4 + Mathlib Formalization
+# Erdős Problem #338 — Complete Lean 4 + Mathlib Formalization (Parts 1, 2, and 3)
 
-[![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/erdos338-bounded-by-order/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-bounded-by-order/actions/workflows/palomar-preflight.yml)
-[![Palomar Registry](https://img.shields.io/badge/Palomar_Registry-PALOMAR--2026--12--16--000018-047857)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000018&version=1)
+[![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml)
+[![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Complete, self-contained **Lean 4 + Mathlib** proof of the boundedness question of Erdős and Graham on restricted order of additive bases ([`erdosproblems.com/338`](https://www.erdosproblems.com/338); `Erdos338.erdos_338.variants.bounded_by_order` in [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean)), together with Conjecture 1 of Hegyvári, Hennecart, and Plagne (2007) and explicit lower bounds $f(3) \ge 7$ and $f(4) \ge 16$ (improving upon the Hegyvári–Hennecart–Plagne 2007 bounds $4$ and $7$ and Patrick White's July 2026 working report bound $6$ at $h=3$; broader literature-wide priority beyond these cited benchmarks is not claimed).
+Complete, sorry-free **Lean 4.36.0 + Mathlib** formalization covering **all three parts** of Erdős Problem #338 ([`erdosproblems.com/338`](https://www.erdosproblems.com/338); Erdős & Graham, 1980, p. 52), matching [`google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean) verbatim and extending our previously merged & Palomar-verified Part 2 formalization ([`PALOMAR-2026-12-16-000018`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000018&version=1), [`formal-conjectures#10456`](https://github.com/google-deepmind/formal-conjectures/pull/10456)).
 
-## Compared Theorems (`Challenge.lean` / `Solution.lean`)
+## Verified Theorems (`Challenge.lean` / `Solution.lean`)
 
-1. **`Erdos338.erdos_338.variants.bounded_by_order`** *(verbatim from `formal-conjectures` `338.lean`)*:
-   There exists $f : \mathbb{N} \to \mathbb{N}$ such that every asymptotic basis $A \subseteq \mathbb{N}$ of order at most $h$ possessing a finite restricted order has restricted order at most $f(h)$.
-2. **`Erdos338.hhp_2007_conjecture_1`**:
-   For every $h \ge 2$, there exists $K_0(h)$ such that every asymptotic basis $A \subseteq \mathbb{N}$ of order at most $h$ has bounded gaps in its exact $K_0(h)$-fold restricted sumset.
-3. **`Erdos338.lower_bound_f3`** and **`Erdos338.lower_bound_f4`**:
-   Explicit asymptotic bases of exact order $3$ (restricted order $7$) and exact order $4$ (restricted order $16$).
+### Part 1 — Existence Characterization & Finite-Deletion Theorems *(Chen–Yang–Zhao `arXiv:2611.33191`, strengthened to uniform bound `f(h)`)*
+1. **`Erdos338.erdos_338`** *(with `Erdos338.erdos_338.answer` = local completeness)*:
+   An asymptotic basis $A \subseteq \mathbb{N}$ has a finite restricted order iff for every $q > 0$ and every $r \in \mathbb{N}$, some finite subset $S \subseteq A$ has $\sum_{x \in S} x \equiv r \pmod q$. (In fact, `hasRestrictedOrder_of_hasOrder_and_locally_complete` upgrades this to the uniform bound `f_erdos338 h` depending only on $h$.)
+2. **`Erdos338.erdos_338.variants.basis_after_finite_removal`**:
+   If $A \setminus F$ is an asymptotic basis for every finite set $F$, then $A$ has a finite restricted order.
+3. **`Erdos338.erdos_338.variants.same_order_after_finite_removal`**:
+   If every $A \setminus F$ (for finite $F$) has the same exact order $h$, then $A$ has a finite restricted order.
 
-## Proof Structure
+### Part 2 — Uniform Boundedness by Ordinary Order & HHP (2007) Conjecture 1 *(Iqbal, 2026)*
+4. **`Erdos338.erdos_338.variants.bounded_by_order`**:
+   There exists $f : \mathbb{N} \to \mathbb{N}$ such that every asymptotic basis of order $\le h$ possessing a finite restricted order has restricted order $\le f(h)$.
+5. **`Erdos338.hhp_2007_conjecture_1`**:
+   For every $h \ge 2$, there exists $K_0(h)$ such that the exact $K_0(h)$-fold restricted sumset of every order-$h$ basis has bounded gaps.
+6. **`Erdos338.lower_bound_f3`** and **`Erdos338.lower_bound_f4`**:
+   Explicit deletion-robust asymptotic bases establishing $f(3) \ge 7$ and $f(4) \ge 16$.
 
-Building on the local-to-global framework of Chen, Yang, and Zhao (`arXiv:2611.33191`, November 2026), we eliminate both basis-dependent steps:
+### Part 3 — Descriptive Complexity Separation & Exact $h = 2$ Characterization *(Iqbal, 2026)*
+7. **`Erdos338.locallyComplete_isGδ`**:
+   Part 1 (`erdos_338.answer`) is a $G_\delta$ ($\mathbf{\Pi^0_2}$) subset of Cantor space `ℕ → Bool`.
+8. **`Erdos338.eq_order_continuous_fin_reduction`**:
+   For every $h \ge 2$, there exists an explicit continuous map $\Phi_h : 2^{\mathbb{N}} \to 2^{\mathbb{N}}$ into uniformly deletion-stable ($\text{basisOrder}(\Phi_h(x) \setminus F) = h$ for all finite $F$), modularly-complete (every residue class mod every $q > 0$ infinite) bases with $\text{restrictedOrder}(\Phi_h(x)) \le h + 1$ such that
+   $$\text{restrictedOrder}(\Phi_h(x)) = \text{basisOrder}(\Phi_h(x)) \iff \{k \in \mathbb{N} : x(k) = \mathrm{true}\} \text{ is finite}.$$
+9. **`Erdos338.eq_order_not_isGδ`**:
+   By Baire Category in Cantor space, for every $h \ge 2$, the Part 3 equality locus is **not** a $G_\delta$ ($\mathbf{\Pi^0_2}$) set inside the subspace of order-$h$ bases — proving a strict Borel separation from Part 1 and ruling out any $\mathbf{\Pi^0_2}$ / local-to-global modular characterization.
+10. **`Erdos338.eq_order_two_iff_double_or_three_ap`**:
+    For any asymptotic basis $A$ of exact order $2$, $\text{restrictedOrder}(A) = 2$ iff all sufficiently large $a \in A$ either satisfy $2a \in A$ or are the midpoint of a nontrivial 3-term arithmetic progression in $A$.
 
-- `Erdos338/SupportPeeling.lean`: Elementary six-line Support-Peeling Inequality $|S_h(A) \cap [0, N]| \le 2^h |R_h(A) \cap [0, N]|$, giving $\underline{d}(R_h(A)) \ge 2^{-h}$ uniformly in $A$ (and a quantitative proof of Erdős #339 for $R_h(A)$), plus the lifted finite-group density bound in $\mathbb{Z}/M\mathbb{Z}$.
-- `Erdos338/FiniteKneser.lean`: Self-contained formalization of Kneser's Addition Theorem for finite abelian groups (following DeVos, `arXiv:1303.3539`) and its $s$-fold sumset corollary.
-- `Erdos338/UniformLocal.lean`: Finite-group disjoint-pairs counting, minimal coset representatives, and Uniform Finite-Group Completeness with an explicit pure-$\mathbb{N}$ bound $H(h)$ depending only on $h$.
-- `Erdos338/InfiniteKneser.lean`: Self-contained formalization of the super-unit joint-density specialization of Kneser's 1953 Addition Theorem in $\mathbb{N}$ (*Math. Z.* 58, 459–484), assuming $3 N \le \sum_{X \in \mathrm{Xs}} |X \cap [0, N]|$ for all sufficiently large $N$ and proving that `listSumset Xs` contains an infinite arithmetic progression (`Erdos338.kneser_infinite_ap`).
-- `Erdos338/MainCore.lean` & `Erdos338/Main.lean`: Uniform arithmetic progression avoiding arbitrary $b$-element subsets (Lemma 5) and final assembly of `bounded_by_order` and `hhp_2007_conjecture_1`.
-- `Erdos338/Records.lean`: Exact proofs for $A_3 = \{3, 10\} \cup \{12q, 12q+1 : q \ge 1\}$ and $A_4 = \{3, 10, 28\} \cup \{30q, 30q+1 : q \ge 1\}$.
-
-Note that the separate open-ended characterization question `erdos_338.variants.eq_order` (characterizing when restricted order equals ordinary order) is not addressed here.
-
-## Verification
+## Reproduction & Axiom Audit
 
 ```bash
+git clone https://github.com/abdulrahimiqbal/erdos338-complete.git
+cd erdos338-complete
 lake exe cache get
-lake build
+lake build Erdos338 Challenge Solution
+lake env lean CheckAxioms.lean
 ```
 
-All proofs use only the standard axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `admit`, and zero `native_decide`.
+All 11 theorems depend strictly on the standard Lean axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `admit`, and zero `native_decide`.

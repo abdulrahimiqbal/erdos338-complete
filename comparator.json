@@ -2,16 +2,25 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "Erdos338.erdos_338",
     "Erdos338.erdos_338.variants.bounded_by_order",
+    "Erdos338.erdos_338.variants.basis_after_finite_removal",
+    "Erdos338.erdos_338.variants.same_order_after_finite_removal",
     "Erdos338.hhp_2007_conjecture_1",
     "Erdos338.lower_bound_f3",
-    "Erdos338.lower_bound_f4"
+    "Erdos338.lower_bound_f4",
+    "Erdos338.locallyComplete_isGδ",
+    "Erdos338.eq_order_continuous_fin_reduction",
+    "Erdos338.eq_order_not_isGδ",
+    "Erdos338.eq_order_two_iff_double_or_three_ap"
   ],
   "definition_names": [
     "Erdos338.HasOrder",
     "Erdos338.HasRestrictedOrder",
     "Erdos338.basisOrder",
-    "Erdos338.restrictedOrder"
+    "Erdos338.restrictedOrder",
+    "Erdos338.erdos_338.answer",
+    "Erdos338.toSet"
   ],
   "permitted_axioms": [
     "propext",

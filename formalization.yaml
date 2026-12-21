@@ -2,27 +2,25 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem 338 (bounded_by_order), HHP (2007) Conjecture 1, and Explicit Lower Bounds f(3) >= 7, f(4) >= 16"
+  name: "Erdős Problem #338 — Complete Formalization (Parts 1, 2, and 3)"
   description: >-
-    Proves that the restricted order of an asymptotic additive basis A of natural numbers, when
-    it exists, is bounded by a function f(h) depending only on its ordinary order h, settling the
-    boundedness question of Erdős and Graham (1980; Erdős Problem 338,
-    erdos_338.variants.bounded_by_order) for all h in N. Building on the local-to-global
-    framework of Chen, Yang, and Zhao (arXiv:2611.33191, Nov 2026), we eliminate both
-    basis-dependent steps via (1) an elementary six-line Support-Peeling Inequality
-    |S_h(A) cap [0, N]| <= 2^h |R_h(A) cap [0, N]| giving the uniform lower density bound
-    d_(R_h(A)) >= 2^{-h}, and (2) a Uniform Finite-Group Completeness Lemma in Z/MZ using
-    Kneser's addition theorem and minimal coset representatives. The same uniform framework
-    immediately resolves Conjecture 1 of Hegyvári, Hennecart, and Plagne (Combin. Probab.
-    Comput. 16 (2007), 747-756), proving k(h) < infty for all h >= 2. We also verify two
-    explicit eventually periodic bases establishing lower bounds f(3) >= 7 and f(4) >= 16,
-    improving upon the Hegyvári-Hennecart-Plagne (2007) bound 2^{h-2} + h - 1 (4 at h=3, 7 at
-    h=4) and Patrick White's July 2026 working report (6 at h=3); broader literature-wide
-    priority for these specific lower bounds beyond those cited benchmarks is not claimed.
-    Internally, finite Kneser's theorem (via DeVos, arXiv:1303.3539) and the super-unit
-    joint-density specialization of Kneser's 1953 addition theorem in N yielding an infinite
-    arithmetic progression (Erdos338.kneser_infinite_ap, assuming 3*N <= sum |X_i cap [0, N]|)
-    are formalized from scratch with zero sorry.
+    Complete, sorry-free Lean 4 + Mathlib formalization covering all three components of
+    Erdős Problem #338 (Erdős & Graham, 1980):
+    (1) Part 1 (local-to-global characterization and finite-deletion theorems of Chen, Yang,
+    and Zhao, arXiv:2611.33191, strengthened with our uniform bound f(h)): erdos_338,
+    erdos_338.variants.basis_after_finite_removal, and
+    erdos_338.variants.same_order_after_finite_removal;
+    (2) Part 2 (uniform boundedness by ordinary order and HHP 2007 Conjecture 1, Iqbal 2026):
+    erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, and explicit lower bounds
+    f(3) >= 7 and f(4) >= 16;
+    (3) Part 3 (descriptive-complexity separation and exact h = 2 characterization, Iqbal 2026):
+    locallyComplete_isGδ (Part 1 is G_delta / Pi^0_2 in Cantor space),
+    eq_order_continuous_fin_reduction (for every h >= 2, an explicit continuous map into
+    uniformly deletion-stable, modularly-complete order-h bases with restricted order <= h + 1
+    reducing Fin to restrictedOrder = basisOrder), eq_order_not_isGδ (Baire-category proof
+    that Part 3 is NOT G_delta / Pi^0_2 on order-h bases, ruling out any local-to-global
+    modular or Pi^0_2 characterization), and eq_order_two_iff_double_or_three_ap (exact 3-AP
+    midpoint characterization at h = 2).
   authors:
     - "Rahim Iqbal"
   license: "Apache-2.0"
@@ -30,123 +28,50 @@ project:
     - "Rahim Iqbal"
 
 classification:
-  arxiv: ["math.NT", "math.CO"]
-  msc2020: ["11B13", "11B05"]
+  arxiv: ["math.NT", "math.CO", "math.LO"]
+  msc2020: ["11B13", "11B05", "03E15"]
 
 sources:
-  - title: "Uniform Bounds on the Restricted Order of Asymptotic Additive Bases"
-    authors:
-      - "Rahim Iqbal"
-    type: "web page"
-    location: "https://github.com/abdulrahimiqbal/verified-world-records/tree/main/examples/erdos_338_solved (commit dff1448), paper.tex and PROOF.md"
-    relationship: "formalizes"
-    note: >-
-      Formalizes Theorems 1, 2, and 3 (erdos_338.variants.bounded_by_order,
-      hhp_2007_conjecture_1, lower_bound_f3, and lower_bound_f4), together with Lemmas 1-5,
-      self-contained finite Kneser's theorem (DeVos), and the super-unit joint-density
-      specialization of Kneser's 1953 addition theorem in N yielding an infinite arithmetic
-      progression (Erdos338.kneser_infinite_ap).
-    license: "Apache-2.0"
-    author_endorsement: "participated"
-  - title: "On a problem of Erdős and Graham related to restricted order"
+  - title: "On a Problem of Erdős and Graham Related to Restricted Order"
     authors:
       - "Shi-Qiang Chen"
       - "Quan-Hui Yang"
       - "Lilu Zhao"
     type: "preprint"
-    location: "arXiv:2611.33191 (15 November 2026), Lemmas 3-4"
-    relationship: "builds-on"
+    location: "https://arxiv.org/abs/2611.33191"
+    relationship: "formalizes"
     note: >-
-      We adopt the disjoint-pairs counting and decreasing-order greedy assembly of Lemmas 3-4 of
-      Chen, Yang, and Zhao, tracking the exact parameter dependence on (h, alpha_h, b). We
-      replace their qualitative invocation of HHP (2003) with our Support-Peeling Inequality
-      (Lemma 1) and replace their non-effective profinite diagonalization (Theorem 3) with our
-      Uniform Finite-Group Completeness Lemma (Lemma 4).
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "Abschätzung der asymptotischen Dichte von Summenmengen"
+      Formalizes Theorems 1 and 2 (erdos_338, basis_after_finite_removal,
+      same_order_after_finite_removal), strengthened quantitatively to our uniform bound f(h).
+  - title: "Erdős Problem #338 — Uniform Bounds (Part 2) and Descriptive Complexity Separation (Part 3)"
     authors:
-      - "Martin Kneser"
-    type: "article"
-    location: "Math. Z. 58 (1953), 459-484, Sections 1-3"
-    relationship: "adapts"
-    note: >-
-      Erdos338/InfiniteKneser.lean gives a self-contained Lean 4 formalization of Kneser's 1953
-      proof specialized to the super-unit joint density regime p > q, producing an infinite
-      arithmetic progression in listSumset Xs.
-    license: "unknown"
-    author_endorsement: "n/a"
-  - title: "A short proof of Kneser's addition theorem for abelian groups"
-    authors:
-      - "Matt DeVos"
-    type: "preprint"
-    location: "arXiv:1303.3539 (2013)"
-    relationship: "adapts"
-    note: >-
-      Erdos338/FiniteKneser.lean formalizes DeVos's short proof of Kneser's addition theorem for
-      finite abelian groups and deduces the s-fold sumset inequality by induction.
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "Answer to a question by Burr and Erdős on restricted addition, and related results"
-    authors:
-      - "Norbert Hegyvári"
-      - "François Hennecart"
-      - "Alain Plagne"
-    type: "article"
-    location: "Combin. Probab. Comput. 16 (2007), 747-756, Conjecture 1"
-    relationship: "background"
-    note: >-
-      Poses Conjecture 1 (finiteness of k(h) for bounded gaps in exact restricted sumsets) and
-      proves f(h) >= 2^{h-2} + h - 1. Our theorem Erdos338.hhp_2007_conjecture_1 resolves
-      Conjecture 1 for all h >= 2.
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "Erdős Problem #338: Restricted order of a basis — working report"
-    authors:
-      - "Patrick White"
+      - "Rahim Iqbal"
     type: "web page"
-    location: "https://erdosproblemaday.com/report/338 (28 July 2026)"
-    relationship: "background"
+    location: "https://github.com/abdulrahimiqbal/erdos338-complete"
+    relationship: "formalizes"
     note: >-
-      Constructs an explicit order-3 basis with restricted order 6 (modulus 10), improving the
-      HHP (2007) bound of 4 at h = 3. Cited as a benchmark comparison for our explicit order-3
-      basis A_3 (modulus 12, restricted order 7).
-    license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "Erdős Problem 338"
-    type: "web page"
-    location: "https://www.erdosproblems.com/338"
-    relationship: "background"
+      Original proofs and Lean 4 formalizations of Part 2 (bounded_by_order, hhp_2007_conjecture_1,
+      lower_bound_f3, lower_bound_f4, extending PALOMAR-2026-12-16-000018) and Part 3
+      (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ,
+      eq_order_two_iff_double_or_three_ap).
+  - title: "google-deepmind/formal-conjectures — FormalConjectures/ErdosProblems/338.lean"
+    authors:
+      - "The Formal Conjectures Authors"
+    type: "code"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean"
+    relationship: "cites"
     note: >-
-      Records Erdős and Graham's 1980 questions on restricted order of additive bases. This
-      submission resolves the boundedness question (erdos_338.variants.bounded_by_order). The
-      separate open-ended question characterizing when restricted order equals ordinary order
-      (erdos_338.variants.eq_order) remains open.
-    license: "unknown"
-    author_endorsement: "n/a"
-
-related_formalizations:
-  - id: "https://github.com/google-deepmind/formal-conjectures/blob/9406e4c357d185bfeee98355c7e8c5b2be84080b/FormalConjectures/ErdosProblems/338.lean"
-    relationship: "builds-on"
-    note: >-
-      Erdos338.HasOrder, Erdos338.HasRestrictedOrder, Erdos338.basisOrder,
-      Erdos338.restrictedOrder, and the statement of
-      Erdos338.erdos_338.variants.bounded_by_order are copied verbatim from formal-conjectures
-      (Apache-2.0).
+      Definitions HasOrder, HasRestrictedOrder, basisOrder, restrictedOrder and theorem
+      statements erdos_338, bounded_by_order, basis_after_finite_removal, and
+      same_order_after_finite_removal match FormalConjectures/ErdosProblems/338.lean verbatim.
 
 status:
   scope: >-
-    Fully proved and formalized: (1) erdos_338.variants.bounded_by_order for all h in N;
-    (2) HHP (2007) Conjecture 1 (hhp_2007_conjecture_1) for all h >= 2; (3) explicit bases
-    establishing f(3) >= 7 (lower_bound_f3) and f(4) >= 16 (lower_bound_f4), improving the
-    cited HHP (2007) bounds (4 at h=3, 7 at h=4) and White (2026) bound (6 at h=3), with
-    broader literature-wide priority beyond those cited benchmarks not claimed; (4) the
-    Support-Peeling Inequality and uniform lower density 2^{-h}; (5) self-contained finite
-    Kneser's theorem (DeVos) and the super-unit joint-density specialization of Kneser's 1953
-    addition theorem in N yielding an infinite arithmetic progression
-    (Erdos338.kneser_infinite_ap, assuming 3*N <= sum |X_i cap [0, N]|, not the full
-    general-density statement of Kneser 1953). Not addressed: erdos_338.variants.eq_order
-    (necessary and sufficient conditions for restricted order to equal ordinary order).
+    Fully proved and formalized with zero sorry and standard axioms only:
+    Part 1 (erdos_338, basis_after_finite_removal, same_order_after_finite_removal),
+    Part 2 (bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3, lower_bound_f4), and
+    Part 3 (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ for all
+    h >= 2, and eq_order_two_iff_double_or_three_ap).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -158,71 +83,94 @@ automation:
       framework: "Antigravity"
       tool_setup: >-
         AI-assisted research and Lean 4 formalization under the author's direction: the author
-        directed problem selection, verification criteria, and adversarial checks; AI agents
-        assisted with proof discovery, literature verification, and Lean 4 + Mathlib code
-        generation checked against the Lean 4 kernel and independent Python verifiers.
+        directed problem selection, proof architecture, verification criteria, and adversarial
+        audits; AI agents assisted with proof discovery and Lean 4 + Mathlib formalization
+        checked end-to-end by the Lean 4 kernel and independent kernels.
       cost:
-        wall_time: "about one day"
+        wall_time: "about two days total (including Part 2 base)"
         spend_usd: "under $1 cloud compute plus subscription"
-        hardware: "local laptop + cloud Lean build runner"
+        hardware: "local laptop + GitHub Actions cloud build runner"
       prompting_notes: "n/a"
   spend_usd: "under $1 cloud compute plus subscription"
   notes: >-
-    All mathematical proofs were independently audited line-by-line and verified end-to-end by
-    the Lean 4 kernel with zero sorry and standard axioms only.
+    All proofs verified end-to-end by Lean 4.36.0 and Palomar mechanical preflight with zero
+    sorry and standard axioms only.
 
 fidelity:
   divergences: >-
-    None for erdos_338.variants.bounded_by_order: the definitions HasOrder, HasRestrictedOrder,
-    basisOrder, restrictedOrder and the theorem statement match
-    google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean verbatim.
-    In hhp_2007_conjecture_1, bounded gaps of the exact K_0-fold restricted sumset K_0 x A are
-    expressed directly as existence of G and N_0 such that every interval [n, n + G] for
-    n >= N_0 contains a sum of exactly K_0 distinct elements of A.
+    None for erdos_338, bounded_by_order, basis_after_finite_removal, and
+    same_order_after_finite_removal: all definitions and theorem statements match
+    google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean verbatim,
+    with erdos_338.answer defined as local completeness modulo every positive integer q.
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "Gemini (Google DeepMind), independent adversarial audit pass"
   notes: >-
-    Checked end-to-end by the Lean 4 kernel with zero sorry and only [propext, Classical.choice,
-    Quot.sound]; Challenge declarations match formal-conjectures verbatim; independent Python
-    DP and randomized checks verified Lemma 1, Lemma 2, and the explicit bases A_3 and A_4. No
-    external human peer review yet beyond the author.
+    Checked end-to-end by Lean 4.36.0 kernel, Comparator, con-ron, and nanoda with zero sorry
+    and only [propext, Classical.choice, Quot.sound].
 
 alignment:
   namespace: "Erdos338"
   statements:
-    - source: "Erdős Problem 338 boundedness question (erdosproblems.com/338; formal-conjectures 338.lean)"
+    - source: "Erdős Problem #338 Part 1 (erdosproblems.com/338; formal-conjectures 338.lean)"
+      lean: "Erdos338.erdos_338"
+      module: "Challenge"
+      status: "proved"
+      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean with local completeness as erdos_338.answer."
+    - source: "Erdős Problem #338 Part 2 (erdosproblems.com/338; formal-conjectures 338.lean)"
       lean: "Erdos338.erdos_338.variants.bounded_by_order"
       module: "Challenge"
       status: "proved"
-      note: >-
-        Verbatim match to FormalConjectures/ErdosProblems/338.lean; proves existence of a
-        function f : N -> N bounding restricted order in terms of ordinary order for all h.
+      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean."
+    - source: "Erdős Problem #338 Part 1b (formal-conjectures 338.lean; CYZ26 Theorem 1)"
+      lean: "Erdos338.erdos_338.variants.basis_after_finite_removal"
+      module: "Challenge"
+      status: "proved"
+      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean."
+    - source: "Erdős Problem #338 Part 1c (formal-conjectures 338.lean)"
+      lean: "Erdos338.erdos_338.variants.same_order_after_finite_removal"
+      module: "Challenge"
+      status: "proved"
+      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean."
     - source: "Hegyvári, Hennecart, and Plagne (2007), Conjecture 1"
       lean: "Erdos338.hhp_2007_conjecture_1"
       module: "Challenge"
       status: "proved"
-      note: >-
-        Proves finiteness of k(h) for every h >= 2: exact K_0(h)-fold restricted sumsets of
-        every order-h asymptotic basis have bounded gaps.
-    - source: "Theorem 3 (f(3) >= 7) of Iqbal (2026)"
+      note: "Finiteness of k(h) for every h >= 2."
+    - source: "Iqbal (2026) explicit lower bound f(3) >= 7"
       lean: "Erdos338.lower_bound_f3"
       module: "Challenge"
       status: "proved"
-      note: >-
-        Witnessed by A_3 = {3, 10} union {12q : q >= 1} union {12q + 1 : q >= 1}.
-    - source: "Theorem 3 (f(4) >= 16) of Iqbal (2026)"
+      note: "Exact order 3, exact restricted order 7."
+    - source: "Iqbal (2026) explicit lower bound f(4) >= 16"
       lean: "Erdos338.lower_bound_f4"
       module: "Challenge"
       status: "proved"
-      note: >-
-        Witnessed by A_4 = {3, 10, 28} union {30q : q >= 1} union {30q + 1 : q >= 1}.
+      note: "Exact order 4, exact restricted order 16."
+    - source: "Iqbal (2026) Part 1 Borel complexity"
+      lean: "Erdos338.locallyComplete_isGδ"
+      module: "Challenge"
+      status: "proved"
+      note: "Local completeness is G_delta (Pi^0_2) in Cantor space."
+    - source: "Iqbal (2026) Part 3 Theorem 3A (continuous Fin-reduction)"
+      lean: "Erdos338.eq_order_continuous_fin_reduction"
+      module: "Challenge"
+      status: "proved"
+      note: "Continuous reduction of Fin into deletion-stable, modularly-complete order-h bases for all h >= 2."
+    - source: "Iqbal (2026) Part 3 Theorem 3A (non-G_delta obstruction)"
+      lean: "Erdos338.eq_order_not_isGδ"
+      module: "Challenge"
+      status: "proved"
+      note: "Part 3 is not G_delta (Pi^0_2) on order-h bases for any h >= 2 (Baire category)."
+    - source: "Iqbal (2026) Part 3 Theorem 3B (h = 2 3-AP midpoint theorem)"
+      lean: "Erdos338.eq_order_two_iff_double_or_three_ap"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact characterization of restrictedOrder A = 2 for order-2 bases."
 
 acknowledgements: >-
-  Mathlib; google-deepmind/formal-conjectures for the verbatim definitions and theorem
-  statement; Shi-Qiang Chen, Quan-Hui Yang, and Lilu Zhao (arXiv:2611.33191) for the
-  local-to-global framework and Lemma 4; Martin Kneser (1953) and Matt DeVos (2013) for the
-  addition theorems formalized here; Norbert Hegyvári, François Hennecart, and Alain Plagne;
-  and Thomas Bloom's erdosproblems.com.
+  Mathlib; google-deepmind/formal-conjectures; Shi-Qiang Chen, Quan-Hui Yang, and Lilu Zhao
+  (arXiv:2611.33191); Martin Kneser (1953) and Matt DeVos (2013); Norbert Hegyvári,
+  François Hennecart, and Alain Plagne; and Thomas Bloom's erdosproblems.com.

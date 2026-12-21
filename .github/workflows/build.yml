@@ -1,0 +1,27 @@
+name: Lean Build & Axiom Audit
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache and build
+        run: |
+          lake exe cache get
+          lake build Erdos338 Challenge Solution
+      - name: Axiom audit
+        run: |
+          lake env lean CheckAxioms.lean
+          if grep -rnE '\b(sorry|admit|native_decide|axiom )\b' Erdos338/; then
+            echo "ERROR: forbidden token found in Erdos338/"
+            exit 1
+          fi
