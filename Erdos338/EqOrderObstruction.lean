@@ -27,10 +27,11 @@ Part 3 of Erdős Problem #338 (`restrictedOrder A = basisOrder A`):
        `restrictedOrder (toSet (phi h x)) = basisOrder (toSet (phi h x)) ↔ {k | x k = true}.Finite`.
    - `eq_order_not_isGδ`: Using Baire Category in Cantor space `ℕ → Bool`, for every `h ≥ 2`,
      `{A : {x : ℕ → Bool // basisOrder (toSet x) = h} | restrictedOrder (toSet A.1) = basisOrder (toSet A.1)}`
-     is **not** a $G_\delta$ ($\mathbf{\Pi^0_2}$) set in the subspace of order-`h` bases.
-     Consequently, Part 3 sits strictly higher in the Borel hierarchy than Part 1 and cannot admit
-     any $\mathbf{\Pi^0_2}$ / local-to-global modular, profinite, density, or finite-deletion
-     characterization.
+     is **not** a $G_\delta$ ($\mathbf{\Pi^0_2}$) set in the subspace of exact-order-`h` bases.
+     Consequently, `eq_order_not_isGδ` excludes any characterization whose defining predicate is
+     $G_\delta$ on the subspace of exact-order-`h` bases, while `eq_order_continuous_fin_reduction`
+     excludes any criterion determined solely by infinite residue-class occupancy modulo `q > 0`
+     or by finite-deletion ordinary orders `basisOrder (A \ F)`.
 
 2. **Theorem 3B — Exact `h = 2` 3-AP Midpoint Characterization (`eq_order_two_iff_double_or_three_ap`):**
    For any asymptotic basis `A ⊆ ℕ` of exact order `2`,

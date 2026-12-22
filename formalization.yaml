@@ -4,23 +4,30 @@ version: "v0.4"
 project:
   name: "Erdős Problem #338 — Complete Formalization (Parts 1, 2, and 3)"
   description: >-
-    Complete, sorry-free Lean 4 + Mathlib formalization covering all three components of
-    Erdős Problem #338 (Erdős & Graham, 1980):
-    (1) Part 1 (local-to-global characterization and finite-deletion theorems of Chen, Yang,
-    and Zhao, arXiv:2611.33191, strengthened with our uniform bound f(h)): erdos_338,
+    Complete, sorry-free Lean 4 + Mathlib formalization covering all three parts of
+    Erdős Problem #338 (Erdős & Graham, 1980), extending our earlier registered Part 2
+    development (PALOMAR-2026-12-16-000018):
+    (1) Part 1 (newly added here; formalizing Chen, Yang, and Zhao, arXiv:2611.33191,
+    Theorems 1-2, strengthened internally to our uniform bound f(h)): erdos_338,
     erdos_338.variants.basis_after_finite_removal, and
     erdos_338.variants.same_order_after_finite_removal;
-    (2) Part 2 (uniform boundedness by ordinary order and HHP 2007 Conjecture 1, Iqbal 2026):
-    erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, and explicit lower bounds
-    f(3) >= 7 and f(4) >= 16;
-    (3) Part 3 (descriptive-complexity separation and exact h = 2 characterization, Iqbal 2026):
-    locallyComplete_isGδ (Part 1 is G_delta / Pi^0_2 in Cantor space),
-    eq_order_continuous_fin_reduction (for every h >= 2, an explicit continuous map into
-    uniformly deletion-stable, modularly-complete order-h bases with restricted order <= h + 1
-    reducing Fin to restrictedOrder = basisOrder), eq_order_not_isGδ (Baire-category proof
-    that Part 3 is NOT G_delta / Pi^0_2 on order-h bases, ruling out any local-to-global
-    modular or Pi^0_2 characterization), and eq_order_two_iff_double_or_three_ap (exact 3-AP
-    midpoint characterization at h = 2).
+    (2) Part 2 (carried over from PALOMAR-2026-12-16-000018):
+    erdos_338.variants.bounded_by_order (uniform boundedness of restricted order by ordinary
+    order), hhp_2007_conjecture_1 (resolving Conjecture 1 of Hegyvári, Hennecart, and Plagne,
+    Combin. Probab. Comput. 16 (2007), 747-756, DOI 10.1017/S0963548306008224), and
+    lower_bound_f3 / lower_bound_f4 (certifying existence of asymptotic bases with exact
+    ordinary and restricted order pairs (3, 7) and (4, 16), respectively);
+    (3) Part 3 (newly added here; descriptive-complexity obstruction and exact h = 2
+    characterization): locallyComplete_isGδ (Part 1's erdos_338.answer is G_delta in Cantor
+    space), eq_order_not_isGδ (Baire-category proof that for every h >= 2, the equality locus
+    restrictedOrder = basisOrder is not G_delta in the subspace of exact-order-h bases,
+    excluding any characterization whose defining predicate is G_delta on that subspace),
+    eq_order_continuous_fin_reduction (for every h >= 2, a continuous map Phi whose entire
+    image satisfies basisOrder (Phi(x) \ F) = h for every finite F and hits every residue
+    class modulo every q > 0 infinitely often while restrictedOrder(Phi(x)) = h iff x in Fin,
+    excluding any criterion determined solely by infinite residue-class occupancy mod q or by
+    finite-deletion ordinary orders), and eq_order_two_iff_double_or_three_ap (exact 3-AP
+    midpoint characterization for bases of exact order 2).
   authors:
     - "Rahim Iqbal"
   license: "Apache-2.0"
@@ -37,21 +44,49 @@ sources:
       - "Shi-Qiang Chen"
       - "Quan-Hui Yang"
       - "Lilu Zhao"
+    id: "arXiv:2611.33191"
     type: "preprint"
     location: "https://arxiv.org/abs/2611.33191"
     relationship: "formalizes"
     note: >-
-      Formalizes Theorems 1 and 2 (erdos_338, basis_after_finite_removal,
-      same_order_after_finite_removal), strengthened quantitatively to our uniform bound f(h).
-  - title: "Erdős Problem #338 — Uniform Bounds (Part 2) and Descriptive Complexity Separation (Part 3)"
+      Formalizes Theorems 1 and 2 (Erdos338.erdos_338,
+      Erdos338.erdos_338.variants.basis_after_finite_removal, and
+      Erdos338.erdos_338.variants.same_order_after_finite_removal), strengthened quantitatively
+      in Erdos338/Part1.lean to our uniform bound f_erdos338 h.
+  - title: "Answer to a Question by Burr and Erdős on Restricted Addition, and Related Results"
+    authors:
+      - "Norbert Hegyvári"
+      - "François Hennecart"
+      - "Alain Plagne"
+    id: "doi:10.1017/S0963548306008224"
+    type: "article"
+    location: "https://doi.org/10.1017/S0963548306008224 (Combinatorics, Probability and Computing 16(5), 2007, 747-756)"
+    relationship: "other"
+    note: >-
+      Poses Conjecture 1 (finiteness of k(h), asking whether for every h >= 2 every asymptotic
+      basis of order at most h has bounded gaps in its exact k(h)-fold restricted sumset),
+      which is formalized and proved here as Erdos338.hhp_2007_conjecture_1; also proves
+      Theorem 4 giving the benchmark lower bounds f(h) >= 2^{h-2} + h - 1 for h >= 3.
+  - title: "Old and New Problems and Results in Combinatorial Number Theory"
+    authors:
+      - "Paul Erdős"
+      - "Ronald L. Graham"
+    type: "book"
+    location: "Monographies de L'Enseignement Mathématique No. 28, Geneva (1980), p. 52; https://www.erdosproblems.com/338"
+    relationship: "background"
+    note: >-
+      Original source posing Erdős Problem #338 (existence, uniform boundedness by ordinary
+      order, and equality of restricted and ordinary order for asymptotic additive bases).
+  - title: "Uniform Bounds on the Restricted Order of Asymptotic Additive Bases (Part 2) and Descriptive Complexity Obstruction for Exact Order Equality (Part 3)"
     authors:
       - "Rahim Iqbal"
     type: "web page"
     location: "https://github.com/abdulrahimiqbal/erdos338-complete"
     relationship: "formalizes"
     note: >-
-      Original proofs and Lean 4 formalizations of Part 2 (bounded_by_order, hhp_2007_conjecture_1,
-      lower_bound_f3, lower_bound_f4, extending PALOMAR-2026-12-16-000018) and Part 3
+      Formalizes the Part 2 results carried over from PALOMAR-2026-12-16-000018
+      (erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3,
+      lower_bound_f4) together with the newly added Part 3 theorems
       (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ,
       eq_order_two_iff_double_or_three_ap).
   - title: "google-deepmind/formal-conjectures — FormalConjectures/ErdosProblems/338.lean"
@@ -59,19 +94,38 @@ sources:
       - "The Formal Conjectures Authors"
     type: "code"
     location: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean"
-    relationship: "cites"
+    relationship: "background"
     note: >-
       Definitions HasOrder, HasRestrictedOrder, basisOrder, restrictedOrder and theorem
       statements erdos_338, bounded_by_order, basis_after_finite_removal, and
       same_order_after_finite_removal match FormalConjectures/ErdosProblems/338.lean verbatim.
 
+related_formalizations:
+  - id: "PALOMAR-2026-12-16-000018"
+    relationship: "builds-on"
+    note: >-
+      Builds directly on our earlier registered Part 2 formalization
+      (abdulrahimiqbal/erdos338-bounded-by-order, PALOMAR-2026-12-16-000018, merged in
+      google-deepmind/formal-conjectures#10456). Carried over unchanged from that entry:
+      erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3,
+      lower_bound_f4, and the supporting modules (SupportPeeling, FiniteKneser, UniformLocal,
+      InfiniteKneser, MainCore, Records, Main). Newly added in this repository: Part 1
+      (Erdos338/Part1.lean: erdos_338, erdos_338.variants.basis_after_finite_removal,
+      erdos_338.variants.same_order_after_finite_removal) and Part 3
+      (Erdos338/EqOrderObstruction.lean: locallyComplete_isGδ,
+      eq_order_continuous_fin_reduction, eq_order_not_isGδ,
+      eq_order_two_iff_double_or_three_ap).
+
 status:
   scope: >-
     Fully proved and formalized with zero sorry and standard axioms only:
     Part 1 (erdos_338, basis_after_finite_removal, same_order_after_finite_removal),
-    Part 2 (bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3, lower_bound_f4), and
+    Part 2 (bounded_by_order, hhp_2007_conjecture_1, and lower_bound_f3 / lower_bound_f4
+    certifying exact ordinary/restricted order pairs (3, 7) and (4, 16)), and
     Part 3 (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ for all
-    h >= 2, and eq_order_two_iff_double_or_three_ap).
+    h >= 2, and eq_order_two_iff_double_or_three_ap). Note: internal lemmas record_f3_ge_7 and
+    record_f4_ge_16 in Erdos338/Records.lean prove additional properties of the witnesses A3
+    and A4 beyond the compared order-pair statements lower_bound_f3 and lower_bound_f4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -102,6 +156,10 @@ fidelity:
     same_order_after_finite_removal: all definitions and theorem statements match
     google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean verbatim,
     with erdos_338.answer defined as local completeness modulo every positive integer q.
+    For HHP (2007) Conjecture 1 (doi:10.1017/S0963548306008224), bounded gaps in the exact
+    K_0-fold restricted sumset are expressed directly as existence of G and N_0 such that
+    every interval [n, n + G] for n >= N_0 contains a sum of exactly K_0 distinct elements
+    of A.
 
 review:
   status: "agent-reviewed"
@@ -114,7 +172,7 @@ review:
 alignment:
   namespace: "Erdos338"
   statements:
-    - source: "Erdős Problem #338 Part 1 (erdosproblems.com/338; formal-conjectures 338.lean)"
+    - source: "Erdős Problem #338 Part 1 (erdosproblems.com/338; formal-conjectures 338.lean; CYZ26 Theorem 2)"
       lean: "Erdos338.erdos_338"
       module: "Challenge"
       status: "proved"
@@ -123,7 +181,7 @@ alignment:
       lean: "Erdos338.erdos_338.variants.bounded_by_order"
       module: "Challenge"
       status: "proved"
-      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean."
+      note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean (carried over from PALOMAR-2026-12-16-000018)."
     - source: "Erdős Problem #338 Part 1b (formal-conjectures 338.lean; CYZ26 Theorem 1)"
       lean: "Erdos338.erdos_338.variants.basis_after_finite_removal"
       module: "Challenge"
@@ -134,43 +192,44 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Verbatim match to FormalConjectures/ErdosProblems/338.lean."
-    - source: "Hegyvári, Hennecart, and Plagne (2007), Conjecture 1"
+    - source: "Hegyvári, Hennecart, and Plagne (2007, doi:10.1017/S0963548306008224), Conjecture 1"
       lean: "Erdos338.hhp_2007_conjecture_1"
       module: "Challenge"
       status: "proved"
-      note: "Finiteness of k(h) for every h >= 2."
-    - source: "Iqbal (2026) explicit lower bound f(3) >= 7"
+      note: "Finiteness of k(h) for every h >= 2 (carried over from PALOMAR-2026-12-16-000018)."
+    - source: "Explicit order-pair witness (basisOrder = 3, restrictedOrder = 7)"
       lean: "Erdos338.lower_bound_f3"
       module: "Challenge"
       status: "proved"
-      note: "Exact order 3, exact restricted order 7."
-    - source: "Iqbal (2026) explicit lower bound f(4) >= 16"
+      note: "Certifies existence of a basis with exact ordinary order 3 and exact restricted order 7 (carried over from PALOMAR-2026-12-16-000018)."
+    - source: "Explicit order-pair witness (basisOrder = 4, restrictedOrder = 16)"
       lean: "Erdos338.lower_bound_f4"
       module: "Challenge"
       status: "proved"
-      note: "Exact order 4, exact restricted order 16."
+      note: "Certifies existence of a basis with exact ordinary order 4 and exact restricted order 16 (carried over from PALOMAR-2026-12-16-000018)."
     - source: "Iqbal (2026) Part 1 Borel complexity"
       lean: "Erdos338.locallyComplete_isGδ"
       module: "Challenge"
       status: "proved"
-      note: "Local completeness is G_delta (Pi^0_2) in Cantor space."
+      note: "Local completeness (erdos_338.answer) is G_delta (Pi^0_2) in Cantor space."
     - source: "Iqbal (2026) Part 3 Theorem 3A (continuous Fin-reduction)"
       lean: "Erdos338.eq_order_continuous_fin_reduction"
       module: "Challenge"
       status: "proved"
-      note: "Continuous reduction of Fin into deletion-stable, modularly-complete order-h bases for all h >= 2."
+      note: "Continuous map Phi into order-h bases with basisOrder (Phi(x) \\ F) = h for all finite F, HasRestrictedOrder (Phi(x)) (h+1), and every residue class mod every q > 0 infinite, reducing Fin to restrictedOrder = basisOrder; excludes any criterion determined solely by infinite residue-class occupancy mod q or finite-deletion ordinary orders."
     - source: "Iqbal (2026) Part 3 Theorem 3A (non-G_delta obstruction)"
       lean: "Erdos338.eq_order_not_isGδ"
       module: "Challenge"
       status: "proved"
-      note: "Part 3 is not G_delta (Pi^0_2) on order-h bases for any h >= 2 (Baire category)."
+      note: "Proves via Baire category that for every h >= 2, restrictedOrder = basisOrder is not G_delta in the subspace of exact-order-h bases, excluding any characterization whose defining predicate is G_delta on that subspace."
     - source: "Iqbal (2026) Part 3 Theorem 3B (h = 2 3-AP midpoint theorem)"
       lean: "Erdos338.eq_order_two_iff_double_or_three_ap"
       module: "Challenge"
       status: "proved"
-      note: "Exact characterization of restrictedOrder A = 2 for order-2 bases."
+      note: "Exact characterization of restrictedOrder A = 2 for bases with basisOrder A = 2."
 
 acknowledgements: >-
   Mathlib; google-deepmind/formal-conjectures; Shi-Qiang Chen, Quan-Hui Yang, and Lilu Zhao
   (arXiv:2611.33191); Martin Kneser (1953) and Matt DeVos (2013); Norbert Hegyvári,
-  François Hennecart, and Alain Plagne; and Thomas Bloom's erdosproblems.com.
+  François Hennecart, and Alain Plagne (doi:10.1017/S0963548306008224); and Thomas Bloom's
+  erdosproblems.com.

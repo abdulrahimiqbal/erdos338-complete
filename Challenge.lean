@@ -16,21 +16,29 @@ Erdős Problem #338 ([erdosproblems.com/338](https://www.erdosproblems.com/338),
      finite `F`, then `A` has finite restricted order.
   3. `Erdos338.erdos_338.variants.same_order_after_finite_removal`: corollary when every `A \ F`
      has the same exact order `h`.
-- **Part 2 (Uniform Boundedness by Ordinary Order & HHP 2007 Conjecture 1 — Iqbal 2026):**
+- **Part 2 (Uniform Boundedness by Ordinary Order & HHP 2007 Conjecture 1 — carried over from `PALOMAR-2026-12-16-000018`):**
   4. `Erdos338.erdos_338.variants.bounded_by_order`: restricted order (when finite) is bounded by
      `f(h)` depending solely on ordinary order `h`.
-  5. `Erdos338.hhp_2007_conjecture_1`: bounded gaps in exact `K₀(h)`-fold restricted sumsets.
-  6. `Erdos338.lower_bound_f3` (`f(3) ≥ 7`) and `Erdos338.lower_bound_f4` (`f(4) ≥ 16`).
-- **Part 3 (Descriptive-Complexity Separation & Exact `h = 2` Characterization — Iqbal 2026):**
+  5. `Erdos338.hhp_2007_conjecture_1`: bounded gaps in exact `K₀(h)`-fold restricted sumsets
+     (Conjecture 1 of Hegyvári, Hennecart, and Plagne, *Combin. Probab. Comput.* 16(5) (2007),
+     747–756, DOI `10.1017/S0963548306008224`).
+  6. `Erdos338.lower_bound_f3` and `Erdos338.lower_bound_f4`: existence of asymptotic bases with
+     exact ordinary and restricted order pairs `(3, 7)` and `(4, 16)`, respectively.
+- **Part 3 (Descriptive-Complexity Obstruction & Exact `h = 2` Characterization — newly added here):**
   7. `Erdos338.locallyComplete_isGδ`: Part 1 (`erdos_338.answer`) is $G_\delta$ ($\mathbf{\Pi^0_2}$)
      in Cantor space `ℕ → Bool`.
   8. `Erdos338.eq_order_continuous_fin_reduction`: for every `h ≥ 2`, an explicit continuous map
-     `Φ : (ℕ → Bool) → (ℕ → Bool)` into uniformly deletion-stable, modularly-complete order-`h`
-     bases (with restricted order `≤ h + 1`) reducing `Fin` to `restrictedOrder = basisOrder`.
+     `Φ : (ℕ → Bool) → (ℕ → Bool)` whose entire image satisfies `basisOrder (toSet (Φ x) \ F) = h`
+     for every finite `F`, `HasRestrictedOrder (toSet (Φ x)) (h + 1)`, and
+     `{n ∈ toSet (Φ x) | n % q = r % q}.Infinite` for every `q > 0` and `r`, while
+     `restrictedOrder (toSet (Φ x)) = basisOrder (toSet (Φ x)) ↔ {k | x k = true}.Finite`.
+     Because all bases in the image of `Φ` agree on infinite residue-class occupancy modulo every
+     `q > 0` and on all finite-deletion ordinary orders, this excludes any criterion determined
+     solely by those invariants.
   9. `Erdos338.eq_order_not_isGδ`: for every `h ≥ 2`, Part 3 (`restrictedOrder = basisOrder`)
-     is **not** $G_\delta$ ($\mathbf{\Pi^0_2}$) inside the subspace of order-`h` bases — proving a
-     strict Borel complexity separation from Part 1 and ruling out any $\mathbf{\Pi^0_2}$ /
-     local-to-global modular characterization.
+     is **not** $G_\delta$ ($\mathbf{\Pi^0_2}$) in the subspace `{x : ℕ → Bool // basisOrder (toSet x) = h}`
+     of exact-order-`h` bases — excluding any characterization whose defining predicate is $G_\delta$
+     on that subspace (including local completeness `erdos_338.answer`).
   10. `Erdos338.eq_order_two_iff_double_or_three_ap`: exact 3-AP midpoint characterization for
       bases of exact order `2`.
 
@@ -117,11 +125,15 @@ theorem hhp_2007_conjecture_1 :
         ∃ S : Finset ℕ, (∀ x ∈ S, x ∈ A) ∧ S.card = K₀ ∧ ∑ x ∈ S, x = m := by
   sorry
 
-/-- **Explicit Lower Bound `f(3) ≥ 7`.** -/
+/-- **Order-Pair Witness `(3, 7)` (`lower_bound_f3`):**
+Certifies existence of an asymptotic basis with exact ordinary order `3` and exact restricted
+order `7` (hence `f(3) ≥ 7`). -/
 theorem lower_bound_f3 : ∃ A : Set ℕ, basisOrder A = 3 ∧ restrictedOrder A = 7 := by
   sorry
 
-/-- **Explicit Lower Bound `f(4) ≥ 16`.** -/
+/-- **Order-Pair Witness `(4, 16)` (`lower_bound_f4`):**
+Certifies existence of an asymptotic basis with exact ordinary order `4` and exact restricted
+order `16` (hence `f(4) ≥ 16`). -/
 theorem lower_bound_f4 : ∃ A : Set ℕ, basisOrder A = 4 ∧ restrictedOrder A = 16 := by
   sorry
 
