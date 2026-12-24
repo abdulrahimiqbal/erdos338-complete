@@ -3,10 +3,13 @@ module
 public import Mathlib
 
 /-!
-# Erdős Problem #338 — Complete Formalization (Parts 1, 2, and 3)
+# Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions
 
-Complete, self-contained Lean 4 + Mathlib formalization covering all three components of
-Erdős Problem #338 ([erdosproblems.com/338](https://www.erdosproblems.com/338), Erdős & Graham 1980):
+Self-contained Lean 4 + Mathlib formalization covering Parts 1 and 2 of Erdős Problem #338
+([erdosproblems.com/338](https://www.erdosproblems.com/338), Erdős & Graham 1980), together with
+original Part 3 theorems characterizing equality at ordinary order `2` and ruling out specified
+classes of criteria at every order `h ≥ 2` (leaving a general characterization of equality at
+higher orders `h ≥ 3` outside the scope of this submission):
 
 - **Part 1 (Local-to-Global Existence & Finite-Deletion Theorems — Chen–Yang–Zhao `arXiv:2611.33191`,
   strengthened with our uniform bound `f(h)`):**
@@ -24,7 +27,8 @@ Erdős Problem #338 ([erdosproblems.com/338](https://www.erdosproblems.com/338),
      747–756, DOI `10.1017/S0963548306008224`).
   6. `Erdos338.lower_bound_f3` and `Erdos338.lower_bound_f4`: existence of asymptotic bases with
      exact ordinary and restricted order pairs `(3, 7)` and `(4, 16)`, respectively.
-- **Part 3 (Descriptive-Complexity Obstruction & Exact `h = 2` Characterization — newly added here):**
+- **Part 3 (Original Results First Presented in This Development — Exact `h = 2` Characterization
+  and Higher-Order Obstructions; General `h ≥ 3` Characterization Outside Scope):**
   7. `Erdos338.locallyComplete_isGδ`: Part 1 (`erdos_338.answer`) is $G_\delta$ ($\mathbf{\Pi^0_2}$)
      in Cantor space `ℕ → Bool`.
   8. `Erdos338.eq_order_continuous_fin_reduction`: for every `h ≥ 2`, an explicit continuous map

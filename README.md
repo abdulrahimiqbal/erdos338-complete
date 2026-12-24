@@ -1,10 +1,12 @@
-# Erdős Problem #338 — Complete Lean 4 + Mathlib Formalization (Parts 1, 2, and 3)
+# Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions
 
 [![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml)
 [![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Complete, sorry-free **Lean 4.36.0 + Mathlib** formalization covering **all three parts** of Erdős Problem #338 ([`erdosproblems.com/338`](https://www.erdosproblems.com/338); Erdős & Graham, 1980, p. 52), matching [`google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean) verbatim and extending our previously merged & Palomar-verified Part 2 formalization ([`PALOMAR-2026-12-16-000018`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000018&version=1), [`formal-conjectures#10456`](https://github.com/google-deepmind/formal-conjectures/pull/10456)).
+Sorry-free **Lean 4.36.0 + Mathlib** formalization covering **Part 1** (existence and finite-deletion theorems) and **Part 2** (uniform boundedness by ordinary order and HHP 2007 Conjecture 1) of Erdős Problem #338 ([`erdosproblems.com/338`](https://www.erdosproblems.com/338); Erdős & Graham, 1980, p. 52), together with original **Part 3** results characterizing equality (`restrictedOrder A = basisOrder A`) at ordinary order $2$ and establishing obstructions to specified classes of criteria for every order $h \ge 2$. A general characterization of equality at higher orders $h \ge 3$ is outside the scope of this formalization.
+
+The Part 1 and Part 2 statements match [`google-deepmind/formal-conjectures/FormalConjectures/ErdosProblems/338.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/338.lean) verbatim and extend our previously merged & Palomar-verified Part 2 formalization ([`PALOMAR-2026-12-16-000018`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000018&version=1), [`formal-conjectures#10456`](https://github.com/google-deepmind/formal-conjectures/pull/10456)). The Part 3 results (`locallyComplete_isGδ`, `eq_order_continuous_fin_reduction`, `eq_order_not_isGδ`, and `eq_order_two_iff_double_or_three_ap`) are original mathematical results first presented and proved directly in this repository (no separate external paper exists).
 
 ## Verified Theorems (`Challenge.lean` / `Solution.lean`)
 

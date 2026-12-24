@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Erdős Problem #338 — Complete Lean 4 Formalization (Parts 1, 2, and 3)"
+title: "Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions"
 message: "If you use this formalization, please cite it as below."
 type: software
 authors:

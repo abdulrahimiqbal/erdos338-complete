@@ -2,11 +2,12 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem #338 — Complete Formalization (Parts 1, 2, and 3)"
+  name: "Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions"
   description: >-
-    Complete, sorry-free Lean 4 + Mathlib formalization covering all three parts of
-    Erdős Problem #338 (Erdős & Graham, 1980), extending our earlier registered Part 2
-    development (PALOMAR-2026-12-16-000018):
+    Sorry-free Lean 4 + Mathlib formalization addressing Parts 1 and 2 of Erdős Problem #338
+    (Erdős & Graham, 1980) together with partial results on Part 3 (exact equality characterization
+    at ordinary order 2 and obstructions at every order h >= 2), extending our earlier registered
+    Part 2 development (PALOMAR-2026-12-16-000018):
     (1) Part 1 (newly added here; formalizing Chen, Yang, and Zhao, arXiv:2611.33191,
     Theorems 1-2, strengthened internally to our uniform bound f(h)): erdos_338,
     erdos_338.variants.basis_after_finite_removal, and
@@ -17,17 +18,18 @@ project:
     Combin. Probab. Comput. 16 (2007), 747-756, DOI 10.1017/S0963548306008224), and
     lower_bound_f3 / lower_bound_f4 (certifying existence of asymptotic bases with exact
     ordinary and restricted order pairs (3, 7) and (4, 16), respectively);
-    (3) Part 3 (newly added here; descriptive-complexity obstruction and exact h = 2
-    characterization): locallyComplete_isGδ (Part 1's erdos_338.answer is G_delta in Cantor
-    space), eq_order_not_isGδ (Baire-category proof that for every h >= 2, the equality locus
+    (3) Part 3 (original results first presented and proved directly in this Lean 4 development;
+    no separate external paper or preprint exists): eq_order_two_iff_double_or_three_ap
+    (exact 3-AP midpoint characterization of restrictedOrder = basisOrder for bases of ordinary
+    order 2), locallyComplete_isGδ (Part 1's erdos_338.answer is G_delta in Cantor space),
+    eq_order_not_isGδ (Baire-category proof that for every h >= 2, the equality locus
     restrictedOrder = basisOrder is not G_delta in the subspace of exact-order-h bases,
-    excluding any characterization whose defining predicate is G_delta on that subspace),
-    eq_order_continuous_fin_reduction (for every h >= 2, a continuous map Phi whose entire
-    image satisfies basisOrder (Phi(x) \ F) = h for every finite F and hits every residue
-    class modulo every q > 0 infinitely often while restrictedOrder(Phi(x)) = h iff x in Fin,
-    excluding any criterion determined solely by infinite residue-class occupancy mod q or by
-    finite-deletion ordinary orders), and eq_order_two_iff_double_or_three_ap (exact 3-AP
-    midpoint characterization for bases of exact order 2).
+    ruling out G_delta criteria on that subspace), and eq_order_continuous_fin_reduction
+    (for every h >= 2, a continuous map Phi whose entire image satisfies basisOrder (Phi(x) \ F) = h
+    for every finite F and hits every residue class modulo every q > 0 infinitely often while
+    restrictedOrder(Phi(x)) = h iff x in Fin, ruling out criteria determined solely by infinite
+    residue-class occupancy mod q or finite-deletion ordinary orders). A general characterization
+    of restrictedOrder = basisOrder at higher orders h >= 3 is outside the scope of this submission.
   authors:
     - "Rahim Iqbal"
   license: "Apache-2.0"
@@ -77,18 +79,6 @@ sources:
     note: >-
       Original source posing Erdős Problem #338 (existence, uniform boundedness by ordinary
       order, and equality of restricted and ordinary order for asymptotic additive bases).
-  - title: "Uniform Bounds on the Restricted Order of Asymptotic Additive Bases (Part 2) and Descriptive Complexity Obstruction for Exact Order Equality (Part 3)"
-    authors:
-      - "Rahim Iqbal"
-    type: "web page"
-    location: "https://github.com/abdulrahimiqbal/erdos338-complete"
-    relationship: "formalizes"
-    note: >-
-      Formalizes the Part 2 results carried over from PALOMAR-2026-12-16-000018
-      (erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3,
-      lower_bound_f4) together with the newly added Part 3 theorems
-      (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ,
-      eq_order_two_iff_double_or_three_ap).
   - title: "google-deepmind/formal-conjectures — FormalConjectures/ErdosProblems/338.lean"
     authors:
       - "The Formal Conjectures Authors"
@@ -106,26 +96,34 @@ related_formalizations:
     note: >-
       Builds directly on our earlier registered Part 2 formalization
       (abdulrahimiqbal/erdos338-bounded-by-order, PALOMAR-2026-12-16-000018, merged in
-      google-deepmind/formal-conjectures#10456). Carried over unchanged from that entry:
-      erdos_338.variants.bounded_by_order, hhp_2007_conjecture_1, lower_bound_f3,
-      lower_bound_f4, and the supporting modules (SupportPeeling, FiniteKneser, UniformLocal,
-      InfiniteKneser, MainCore, Records, Main). Newly added in this repository: Part 1
-      (Erdos338/Part1.lean: erdos_338, erdos_338.variants.basis_after_finite_removal,
-      erdos_338.variants.same_order_after_finite_removal) and Part 3
-      (Erdos338/EqOrderObstruction.lean: locallyComplete_isGδ,
+      google-deepmind/formal-conjectures#10456), where the Part 2 theorems originated.
+      Carried over unchanged from that entry: erdos_338.variants.bounded_by_order,
+      hhp_2007_conjecture_1, lower_bound_f3, lower_bound_f4, and the supporting modules
+      (SupportPeeling, FiniteKneser, UniformLocal, InfiniteKneser, MainCore, Records, Main).
+      Newly added in this repository: Part 1 (Erdos338/Part1.lean, formalizing
+      arXiv:2611.33191: erdos_338, erdos_338.variants.basis_after_finite_removal,
+      erdos_338.variants.same_order_after_finite_removal) and original Part 3 results
+      first presented and proved directly in this development with no separate external
+      account (Erdos338/EqOrderObstruction.lean: locallyComplete_isGδ,
       eq_order_continuous_fin_reduction, eq_order_not_isGδ,
       eq_order_two_iff_double_or_three_ap).
 
 status:
   scope: >-
-    Fully proved and formalized with zero sorry and standard axioms only:
-    Part 1 (erdos_338, basis_after_finite_removal, same_order_after_finite_removal),
-    Part 2 (bounded_by_order, hhp_2007_conjecture_1, and lower_bound_f3 / lower_bound_f4
-    certifying exact ordinary/restricted order pairs (3, 7) and (4, 16)), and
-    Part 3 (locallyComplete_isGδ, eq_order_continuous_fin_reduction, eq_order_not_isGδ for all
-    h >= 2, and eq_order_two_iff_double_or_three_ap). Note: internal lemmas record_f3_ge_7 and
-    record_f4_ge_16 in Erdos338/Records.lean prove additional properties of the witnesses A3
-    and A4 beyond the compared order-pair statements lower_bound_f3 and lower_bound_f4.
+    Sorry-free with standard axioms only, covering:
+    (1) Part 1 in full (erdos_338, basis_after_finite_removal, same_order_after_finite_removal),
+    (2) Part 2 in full (bounded_by_order, hhp_2007_conjecture_1, and lower_bound_f3 /
+    lower_bound_f4 certifying exact ordinary/restricted order pairs (3, 7) and (4, 16)), and
+    (3) partial original results on Part 3 first presented directly in this development (no
+    separate paper exists): exact characterization of equality at ordinary order 2
+    (eq_order_two_iff_double_or_three_ap) and obstructions for every order h >= 2 ruling out
+    G_delta criteria (locallyComplete_isGδ, eq_order_not_isGδ) and criteria determined solely
+    by infinite residue-class occupancy mod q or finite-deletion ordinary orders
+    (eq_order_continuous_fin_reduction). A general characterization of restrictedOrder = basisOrder
+    at higher orders h >= 3 is explicitly outside the scope of this submission. Note: internal
+    lemmas record_f3_ge_7 and record_f4_ge_16 in Erdos338/Records.lean prove additional
+    properties of the witnesses A3 and A4 beyond the compared order-pair statements
+    lower_bound_f3 and lower_bound_f4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -207,26 +205,26 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Certifies existence of a basis with exact ordinary order 4 and exact restricted order 16 (carried over from PALOMAR-2026-12-16-000018)."
-    - source: "Iqbal (2026) Part 1 Borel complexity"
+    - source: "Original to this repository (no separate external paper): Part 1 Borel complexity"
       lean: "Erdos338.locallyComplete_isGδ"
       module: "Challenge"
       status: "proved"
       note: "Local completeness (erdos_338.answer) is G_delta (Pi^0_2) in Cantor space."
-    - source: "Iqbal (2026) Part 3 Theorem 3A (continuous Fin-reduction)"
+    - source: "Original to this repository (no separate external paper): Part 3 continuous Fin-reduction"
       lean: "Erdos338.eq_order_continuous_fin_reduction"
       module: "Challenge"
       status: "proved"
       note: "Continuous map Phi into order-h bases with basisOrder (Phi(x) \\ F) = h for all finite F, HasRestrictedOrder (Phi(x)) (h+1), and every residue class mod every q > 0 infinite, reducing Fin to restrictedOrder = basisOrder; excludes any criterion determined solely by infinite residue-class occupancy mod q or finite-deletion ordinary orders."
-    - source: "Iqbal (2026) Part 3 Theorem 3A (non-G_delta obstruction)"
+    - source: "Original to this repository (no separate external paper): Part 3 non-G_delta obstruction"
       lean: "Erdos338.eq_order_not_isGδ"
       module: "Challenge"
       status: "proved"
       note: "Proves via Baire category that for every h >= 2, restrictedOrder = basisOrder is not G_delta in the subspace of exact-order-h bases, excluding any characterization whose defining predicate is G_delta on that subspace."
-    - source: "Iqbal (2026) Part 3 Theorem 3B (h = 2 3-AP midpoint theorem)"
+    - source: "Original to this repository (no separate external paper): Part 3 order-2 3-AP midpoint theorem"
       lean: "Erdos338.eq_order_two_iff_double_or_three_ap"
       module: "Challenge"
       status: "proved"
-      note: "Exact characterization of restrictedOrder A = 2 for bases with basisOrder A = 2."
+      note: "Exact characterization of restrictedOrder A = 2 for bases with basisOrder A = 2 (a general higher-order h >= 3 characterization is outside scope)."
 
 acknowledgements: >-
   Mathlib; google-deepmind/formal-conjectures; Shi-Qiang Chen, Quan-Hui Yang, and Lilu Zhao
