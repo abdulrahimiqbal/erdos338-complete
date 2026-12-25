@@ -1,5 +1,6 @@
 # Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-25-000029.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000029)
 [![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml)
 [![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
