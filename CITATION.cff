@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Iqbal
     given-names: Rahim
+    affiliation: "Rolu Labs"
 repository-code: "https://github.com/abdulrahimiqbal/erdos338-complete"
 license: Apache-2.0
 version: "2.0.0"
