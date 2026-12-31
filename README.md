@@ -1,5 +1,7 @@
 # Erdős Problem #338: Restricted Order Existence, Uniform Order Bounds, Order-2 Equality, and Higher-Order Obstructions
 
+> **Rolu Labs Research** · Formal Mathematics Catalog: [rolulabs.xyz/research/formal-math](https://rolulabs.xyz/research/formal-math) · Linked upstream: [`google-deepmind/formal-conjectures#10456`](https://github.com/google-deepmind/formal-conjectures/pull/10456)
+
 [![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-25-000029.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000029)
 [![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/build.yml)
 [![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/erdos338-complete/actions/workflows/palomar-preflight.yml)
